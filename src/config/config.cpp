@@ -292,4 +292,74 @@ Config load(const std::string& path) {
     return parse(contents.str(), path);
 }
 
+std::map<std::string, std::string> resolveBuildEnvironment(
+    const Config& config, std::string_view packageName,
+    const std::map<std::string, std::string>& packageBuildEnv) {
+    ToolchainSettings toolchain = config.toolchain;
+    std::vector<std::string> flags = config.flags;
+    const auto package = config.packages.find(std::string(packageName));
+    if (package != config.packages.end()) {
+        const auto& override = package->second;
+        if (override.cc) toolchain.cc = *override.cc;
+        if (override.cxx) toolchain.cxx = *override.cxx;
+        if (override.linker) toolchain.linker = *override.linker;
+        if (override.cflags) toolchain.cflags = *override.cflags;
+        if (override.cxxflags) toolchain.cxxflags = *override.cxxflags;
+        if (override.ldflags) toolchain.ldflags = *override.ldflags;
+        if (override.lto) toolchain.lto = *override.lto;
+
+        if (override.flags) {
+            std::map<std::string, std::size_t> positions;
+            for (std::size_t i = 0; i < flags.size(); ++i) {
+                const auto key = flags[i].starts_with('-') ? flags[i].substr(1) : flags[i];
+                positions[key] = i;
+            }
+            for (const auto& flag : *override.flags) {
+                const auto key = flag.starts_with('-') ? flag.substr(1) : flag;
+                const auto existing = positions.find(key);
+                if (existing == positions.end()) {
+                    positions.emplace(key, flags.size());
+                    flags.push_back(flag);
+                } else {
+                    flags[existing->second] = flag;
+                }
+            }
+        }
+    }
+
+    auto addFlag = [](std::string& value, const std::string& flag) {
+        if (flag.empty()) return;
+        if (!value.empty()) value.push_back(' ');
+        value += flag;
+    };
+    if (!toolchain.march.empty()) {
+        const std::string march = "-march=" + toolchain.march;
+        addFlag(toolchain.cflags, march);
+        addFlag(toolchain.cxxflags, march);
+    }
+    if (toolchain.lto) {
+        addFlag(toolchain.cflags, "-flto");
+        addFlag(toolchain.cxxflags, "-flto");
+        addFlag(toolchain.ldflags, "-flto");
+    }
+
+    std::string use;
+    for (const auto& flag : flags) {
+        if (!use.empty()) use.push_back(' ');
+        use += flag;
+    }
+
+    std::map<std::string, std::string> environment = packageBuildEnv;
+    environment["CC"] = toolchain.cc;
+    environment["CXX"] = toolchain.cxx;
+    environment["LD"] = toolchain.linker;
+    environment["CFLAGS"] = toolchain.cflags;
+    environment["CXXFLAGS"] = toolchain.cxxflags;
+    environment["LDFLAGS"] = toolchain.ldflags;
+    environment["LTO"] = toolchain.lto ? "1" : "0";
+    environment["MAKEFLAGS"] = "-j" + std::to_string(toolchain.jobs);
+    environment["USE"] = std::move(use);
+    return environment;
+}
+
 } // namespace xenz::config

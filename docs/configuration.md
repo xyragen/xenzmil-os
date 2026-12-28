@@ -62,6 +62,16 @@ validated `Config`; `load(path)` reads a file and returns the same model. A
 over global toolchain and feature flag settings without losing whether a field
 was specified.
 
+`resolveBuildEnvironment(config, packageName, packageBuildEnv)` constructs the
+environment for package build commands. It starts with entries from the
+package's `build.env`, then writes the effective `CC`, `CXX`, `LD`, `CFLAGS`,
+`CXXFLAGS`, `LDFLAGS`, `LTO`, `MAKEFLAGS`, and `USE` values from the system
+configuration. Package toolchain values replace the corresponding global
+value. `march` and enabled LTO append their compiler and linker options.
+Package feature flags are applied after global flags; the package setting for
+the same feature replaces the global one. The resolved `USE` value is a
+space-separated list, and `MAKEFLAGS` is set to `-j<jobs>`.
+
 Build and run the parser tests with:
 
 ```sh

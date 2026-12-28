@@ -12,6 +12,7 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <map>
 #include <stdexcept>
 #include <string>
 
@@ -45,6 +46,7 @@ init_sh = "/bin/dash"
 cc = "clang"
 cxx = "clang++"
 cflags = "-O2 -pipe"
+cxxflags = "-O2 -pipe"
 lto = true
 jobs = 8
 
@@ -52,6 +54,7 @@ jobs = 8
 global = ["wayland", "vulkan", "-systemd"]
 
 [package."drivers/wayland-nvidia"]
+cc = "gcc"
 cflags = "-O3"
 flags = ["wayland", "nvidia"]
 version = "560.12"
@@ -66,6 +69,16 @@ version = "560.12"
         const auto& package = config.packages.at("drivers/wayland-nvidia");
         require(package.cflags && *package.cflags == "-O3", "package flags parse failed");
         require(package.version && *package.version == "560.12", "package version parse failed");
+
+        const auto environment = xenz::config::resolveBuildEnvironment(
+            config, "drivers/wayland-nvidia", {{"MESON_WRAP_MODE", "nodownload"}, {"CC", "ignored"}});
+        require(environment.at("CC") == "gcc", "package compiler override failed");
+        require(environment.at("CFLAGS") == "-O3 -flto", "package CFLAGS resolution failed");
+        require(environment.at("CXXFLAGS") == "-O2 -pipe -flto", "global CXXFLAGS resolution failed");
+        require(environment.at("LDFLAGS") == "-flto", "LTO linker flags resolution failed");
+        require(environment.at("MAKEFLAGS") == "-j8", "parallel job resolution failed");
+        require(environment.at("USE") == "wayland vulkan -systemd nvidia", "package USE flags resolution failed");
+        require(environment.at("MESON_WRAP_MODE") == "nodownload", "package build.env entry lost");
 
         requireFailure([] { xenz::config::parse("[unknown]\nx = 1\n"); }, "unknown section accepted");
         requireFailure([] { xenz::config::parse("[system]\ninit = \"systemd\"\n"); }, "invalid init accepted");

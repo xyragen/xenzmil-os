@@ -1,0 +1,18 @@
+# Copyright (C) 2026 Xyragen
+# Proprietary Software
+# All Rights Reserved.
+#
+# Use of this software is permitted only as authorized
+# under an applicable license agreement.
+#
+# Unauthorized copying, modification, or redistribution
+# of the source code is prohibited.
+
+config BR2_PACKAGE_XENZ
+	bool "xenz"
+	select BR2_PACKAGE_LIBYAML
+	select BR2_PACKAGE_BUSYBOX_SHOW_OTHERS
+	select BR2_USE_WCHAR
+	select BR2_INSTALL_LIBSTDCPP
+	help
+	  The unified XenzmilOS package and configuration command.

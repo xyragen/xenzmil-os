@@ -2,6 +2,8 @@
 /cmake-build-*/
 /compile_commands.json
 /buildroot/output/
+/buildroot-src/
+/buildroot-output/
 *.iso
 *.tar.zst
 *.o

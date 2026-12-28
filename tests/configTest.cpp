@@ -19,11 +19,11 @@
 namespace {
 
 void require(bool condition, const char* message) {
-    if (!condition) throw std::runtime_error(message);
+    if (!condition)
+        throw std::runtime_error(message);
 }
 
-template <typename Function>
-void requireFailure(Function&& function, const char* message) {
+template <typename Function> void requireFailure(Function&& function, const char* message) {
     try {
         function();
     } catch (const std::runtime_error&) {
@@ -58,34 +58,46 @@ cc = "gcc"
 cflags = "-O3"
 flags = ["wayland", "nvidia"]
 version = "560.12"
-)conf", "valid fixture");
+)conf",
+                                                "valid fixture");
 
         require(config.system.hostname == "xenzbox", "hostname parse failed");
         require(config.system.init == "dinit", "init parse failed");
         require(config.toolchain.cc == "clang", "compiler parse failed");
         require(config.toolchain.lto, "LTO parse failed");
         require(config.toolchain.jobs == 8, "jobs parse failed");
-        require(config.flags.size() == 3 && config.flags[2] == "-systemd", "global flags parse failed");
+        require(config.flags.size() == 3 && config.flags[2] == "-systemd",
+                "global flags parse failed");
         const auto& package = config.packages.at("drivers/wayland-nvidia");
         require(package.cflags && *package.cflags == "-O3", "package flags parse failed");
         require(package.version && *package.version == "560.12", "package version parse failed");
 
         const auto environment = xenz::config::resolveBuildEnvironment(
-            config, "drivers/wayland-nvidia", {{"MESON_WRAP_MODE", "nodownload"}, {"CC", "ignored"}});
+            config, "drivers/wayland-nvidia",
+            {{"MESON_WRAP_MODE", "nodownload"}, {"CC", "ignored"}});
         require(environment.at("CC") == "gcc", "package compiler override failed");
         require(environment.at("CFLAGS") == "-O3 -flto", "package CFLAGS resolution failed");
-        require(environment.at("CXXFLAGS") == "-O2 -pipe -flto", "global CXXFLAGS resolution failed");
+        require(environment.at("CXXFLAGS") == "-O2 -pipe -flto",
+                "global CXXFLAGS resolution failed");
         require(environment.at("LDFLAGS") == "-flto", "LTO linker flags resolution failed");
         require(environment.at("MAKEFLAGS") == "-j8", "parallel job resolution failed");
-        require(environment.at("USE") == "wayland vulkan -systemd nvidia", "package USE flags resolution failed");
+        require(environment.at("USE") == "wayland vulkan -systemd nvidia",
+                "package USE flags resolution failed");
         require(environment.at("MESON_WRAP_MODE") == "nodownload", "package build.env entry lost");
 
-        requireFailure([] { xenz::config::parse("[unknown]\nx = 1\n"); }, "unknown section accepted");
-        requireFailure([] { xenz::config::parse("[system]\ninit = \"systemd\"\n"); }, "invalid init accepted");
-        requireFailure([] { xenz::config::parse("[toolchain]\njobs = 0\n"); }, "zero jobs accepted");
-        requireFailure([] { xenz::config::parse("[system]\ninit = \"openrc\"\ninit = \"runit\"\n"); }, "duplicate key accepted");
-        requireFailure([] { xenz::config::parse("[package.\"bad/name/extra\"]\ncc = \"gcc\"\n"); }, "invalid package name accepted");
-        requireFailure([] { xenz::config::parse("[flags]\nglobal = [\"\"]\n"); }, "empty feature flag accepted");
+        requireFailure([] { xenz::config::parse("[unknown]\nx = 1\n"); },
+                       "unknown section accepted");
+        requireFailure([] { xenz::config::parse("[system]\ninit = \"systemd\"\n"); },
+                       "invalid init accepted");
+        requireFailure([] { xenz::config::parse("[toolchain]\njobs = 0\n"); },
+                       "zero jobs accepted");
+        requireFailure(
+            [] { xenz::config::parse("[system]\ninit = \"openrc\"\ninit = \"runit\"\n"); },
+            "duplicate key accepted");
+        requireFailure([] { xenz::config::parse("[package.\"bad/name/extra\"]\ncc = \"gcc\"\n"); },
+                       "invalid package name accepted");
+        requireFailure([] { xenz::config::parse("[flags]\nglobal = [\"\"]\n"); },
+                       "empty feature flag accepted");
         std::cout << "config tests passed\n";
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {

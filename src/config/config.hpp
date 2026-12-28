@@ -85,8 +85,8 @@ Config load(const std::string& path);
 
 // Resolves package-specific toolchain settings over global settings, then
 // overlays those authoritative values on package build.env entries.
-std::map<std::string, std::string> resolveBuildEnvironment(
-    const Config& config, std::string_view packageName,
-    const std::map<std::string, std::string>& packageBuildEnv = {});
+std::map<std::string, std::string>
+resolveBuildEnvironment(const Config& config, std::string_view packageName,
+                        const std::map<std::string, std::string>& packageBuildEnv = {});
 
 } // namespace xenz::config

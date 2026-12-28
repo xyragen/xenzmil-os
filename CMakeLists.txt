@@ -37,6 +37,15 @@ target_include_directories(xenzIndex PUBLIC src PRIVATE ${LIBYAML_INCLUDE_DIR})
 target_link_libraries(xenzIndex PUBLIC ${LIBYAML_LIBRARY})
 target_compile_options(xenzIndex PRIVATE -Wall -Wextra -Wpedantic)
 
+add_library(xenzCli src/cli/cli.cpp)
+target_include_directories(xenzCli PUBLIC src)
+target_link_libraries(xenzCli PUBLIC xenzConfig xenzIndex)
+target_compile_options(xenzCli PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(xenz src/cli/main.cpp)
+target_link_libraries(xenz PRIVATE xenzCli)
+target_compile_options(xenz PRIVATE -Wall -Wextra -Wpedantic)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(configTest tests/configTest.cpp)
@@ -53,6 +62,11 @@ if(BUILD_TESTING)
     target_link_libraries(packageIndexTest PRIVATE xenzIndex)
     target_compile_options(packageIndexTest PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME packageIndexTest COMMAND packageIndexTest)
+
+    add_executable(cliTest tests/cliTest.cpp)
+    target_link_libraries(cliTest PRIVATE xenzCli)
+    target_compile_options(cliTest PRIVATE -Wall -Wextra -Wpedantic)
+    add_test(NAME cliTest COMMAND cliTest)
 
     set(PACKAGEPATCH_EXECUTABLE "${CMAKE_SOURCE_DIR}/../pakpatch/bin/packagepatch")
     if(EXISTS "${PACKAGEPATCH_EXECUTABLE}")

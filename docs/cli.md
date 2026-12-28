@@ -23,3 +23,18 @@ xenz pkg --search nvidia --index-file ./index.yml
 Missing or invalid indexes return status 1. Invalid command syntax returns
 status 2. This binary currently implements package search; the remaining
 commands are added as their complete behaviors are implemented.
+
+Repository synchronization is available as:
+
+```sh
+xenz sync
+```
+
+It reads `[repos].index` and `[repos].pkgs` from
+`/etc/xenzmil/xenzmil.conf`, then manages clones under `/var/db/xenz/index`
+and `/var/db/xenz/pkgs`. Missing repositories are cloned into a temporary
+sibling and renamed into place. Existing clean clones use `git pull
+--ff-only`; uncommitted or untracked local changes are preserved and cause the
+sync to stop. Each repository is updated independently, so the first may have
+advanced if the second update fails. Git's interactive credential prompts are
+disabled for this command.

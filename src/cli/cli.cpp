@@ -12,6 +12,7 @@
 
 #include "config/config.hpp"
 #include "index/packageIndex.hpp"
+#include "repo/sync.hpp"
 
 #include <filesystem>
 #include <ostream>
@@ -73,6 +74,15 @@ int search(const std::vector<std::string>& arguments, std::ostream& output, std:
 
 int run(const std::vector<std::string>& arguments, std::ostream& output, std::ostream& errors) {
     try {
+        if (arguments.size() == 1 && arguments[0] == "sync") {
+            const auto settings = config::load("/etc/xenzmil/xenzmil.conf");
+            const auto result = repo::sync(settings);
+            output << "Synchronized index and package repositories";
+            if (result.indexCloned || result.packagesCloned)
+                output << " (cloned missing repositories)";
+            output << ".\n";
+            return 0;
+        }
         if (arguments.size() < 2 || arguments[0] != "pkg")
             return usage(errors);
         if (arguments[1] != "--search")

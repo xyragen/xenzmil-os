@@ -78,6 +78,14 @@ The package preparation API in `src/pkg/packagePatch.hpp` invokes only
 by a shell. The child exit status is returned to the caller. Package build and
 install commands remain outside this API.
 
+`src/pkg/packageConfig.hpp` parses the package build fields after preparation.
+It accepts the canonical nested `build` mapping and packagepatch's supported
+top-level aliases, checks environment names and scalar values, rejects
+conflicting aliases and unknown build keys, and prevents `build.workdir` from
+escaping the prepared source tree. YAML syntax is parsed with libyaml. The
+complete package schema and patch validation still happen in `packagepatch
+apply` before this parser is used.
+
 Build and run the parser tests with:
 
 ```sh

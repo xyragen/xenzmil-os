@@ -11,6 +11,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(xenzmil LANGUAGES CXX)
 
+find_path(LIBYAML_INCLUDE_DIR yaml.h REQUIRED)
+find_library(LIBYAML_LIBRARY NAMES yaml REQUIRED)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -24,12 +27,22 @@ add_library(xenzPackagePatch src/pkg/packagePatch.cpp)
 target_include_directories(xenzPackagePatch PUBLIC src)
 target_compile_options(xenzPackagePatch PRIVATE -Wall -Wextra -Wpedantic)
 
+add_library(xenzPackageConfig src/pkg/packageConfig.cpp)
+target_include_directories(xenzPackageConfig PUBLIC src PRIVATE ${LIBYAML_INCLUDE_DIR})
+target_link_libraries(xenzPackageConfig PUBLIC ${LIBYAML_LIBRARY})
+target_compile_options(xenzPackageConfig PRIVATE -Wall -Wextra -Wpedantic)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(configTest tests/configTest.cpp)
     target_link_libraries(configTest PRIVATE xenzConfig)
     target_compile_options(configTest PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME configTest COMMAND configTest)
+
+    add_executable(packageConfigTest tests/packageConfigTest.cpp)
+    target_link_libraries(packageConfigTest PRIVATE xenzPackageConfig)
+    target_compile_options(packageConfigTest PRIVATE -Wall -Wextra -Wpedantic)
+    add_test(NAME packageConfigTest COMMAND packageConfigTest)
 
     set(PACKAGEPATCH_EXECUTABLE "${CMAKE_SOURCE_DIR}/../pakpatch/bin/packagepatch")
     if(EXISTS "${PACKAGEPATCH_EXECUTABLE}")

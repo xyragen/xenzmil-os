@@ -19,10 +19,23 @@ add_library(xenzConfig src/config/config.cpp)
 target_include_directories(xenzConfig PUBLIC src)
 target_compile_options(xenzConfig PRIVATE -Wall -Wextra -Wpedantic)
 
+add_library(xenzPackagePatch src/pkg/packagePatch.cpp)
+target_include_directories(xenzPackagePatch PUBLIC src)
+target_compile_options(xenzPackagePatch PRIVATE -Wall -Wextra -Wpedantic)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(configTest tests/configTest.cpp)
     target_link_libraries(configTest PRIVATE xenzConfig)
     target_compile_options(configTest PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME configTest COMMAND configTest)
+
+    set(PACKAGEPATCH_EXECUTABLE "${CMAKE_SOURCE_DIR}/../pakpatch/bin/packagepatch")
+    if(EXISTS "${PACKAGEPATCH_EXECUTABLE}")
+        add_executable(packagePatchApplyTest tests/packagePatchApplyTest.cpp)
+        target_link_libraries(packagePatchApplyTest PRIVATE xenzPackagePatch)
+        target_compile_options(packagePatchApplyTest PRIVATE -Wall -Wextra -Wpedantic)
+        add_test(NAME packagePatchApplyTest
+                 COMMAND packagePatchApplyTest "${PACKAGEPATCH_EXECUTABLE}")
+    endif()
 endif()

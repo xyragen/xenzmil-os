@@ -72,6 +72,12 @@ Package feature flags are applied after global flags; the package setting for
 the same feature replaces the global one. The resolved `USE` value is a
 space-separated list, and `MAKEFLAGS` is set to `-j<jobs>`.
 
+The package preparation API in `src/pkg/packagePatch.hpp` invokes only
+`packagepatch apply --config <pkg_config.yml> --workdir <build_dir>`. It uses
+`execvp`, so paths are passed as individual arguments and are not interpreted
+by a shell. The child exit status is returned to the caller. Package build and
+install commands remain outside this API.
+
 Build and run the parser tests with:
 
 ```sh

@@ -12,6 +12,7 @@
 
 #include <yaml.h>
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <fstream>
@@ -145,6 +146,31 @@ bool validCommit(std::string_view commit) {
     return true;
 }
 
+bool validPackageId(std::string_view id) {
+    const auto slash = id.find('/');
+    return slash != std::string_view::npos && slash != 0 && slash + 1 < id.size() &&
+           id.find('/', slash + 1) == std::string_view::npos && validName(id.substr(0, slash)) &&
+           validName(id.substr(slash + 1));
+}
+
+std::vector<std::string> stringSequence(YamlDocument& document, yaml_node_t* node,
+                                        std::string_view field) {
+    if (!node || node->type != YAML_SEQUENCE_NODE)
+        document.fail(field, "expected a sequence");
+    std::vector<std::string> result;
+    std::set<std::string> seen;
+    for (auto* item = node->data.sequence.items.start; item != node->data.sequence.items.top;
+         ++item) {
+        const auto value = scalar(document, document.node(*item), field);
+        if (!validPackageId(value))
+            document.fail(field, "invalid package identifier " + value);
+        if (!seen.insert(value).second)
+            document.fail(field, "duplicate dependency " + value);
+        result.push_back(value);
+    }
+    return result;
+}
+
 std::string lowerAscii(std::string_view value) {
     std::string result(value);
     for (char& c : result) {
@@ -179,13 +205,15 @@ PackageIndex loadPackageIndex(const std::string& path) {
     }
     if (!root.contains("schema") || !root.contains("packages"))
         document.fail("index", "schema and packages are required");
-    if (scalar(document, root.at("schema"), "schema") != "1")
-        document.fail("schema", "only schema 1 is supported");
+    const auto schemaValue = scalar(document, root.at("schema"), "schema");
+    if (schemaValue != "1" && schemaValue != "2")
+        document.fail("schema", "only schema 1 and 2 are supported");
 
     yaml_node_t* sequence = root.at("packages");
     if (!sequence || sequence->type != YAML_SEQUENCE_NODE)
         document.fail("packages", "expected a sequence");
     PackageIndex index;
+    index.schema = schemaValue == "2" ? 2 : 1;
     std::set<std::string> seen;
     for (auto* item = sequence->data.sequence.items.start;
          item != sequence->data.sequence.items.top; ++item) {
@@ -193,7 +221,8 @@ PackageIndex loadPackageIndex(const std::string& path) {
         for (const auto& [key, value] : fields) {
             (void)value;
             if (key != "category" && key != "name" && key != "version" && key != "description" &&
-                key != "upstream_commit")
+                key != "upstream_commit" && key != "build_dependencies" &&
+                key != "runtime_dependencies")
                 document.fail("packages[]", "unknown key " + key);
         }
         for (const char* required :
@@ -201,11 +230,16 @@ PackageIndex loadPackageIndex(const std::string& path) {
             if (!fields.contains(required))
                 document.fail("packages[]", std::string("missing ") + required);
         }
+        if (index.schema == 2 &&
+            (!fields.contains("build_dependencies") || !fields.contains("runtime_dependencies")))
+            document.fail("packages[]", "schema 2 requires both dependency lists");
         PackageMetadata metadata{scalar(document, fields.at("category"), "category"),
                                  scalar(document, fields.at("name"), "name"),
                                  scalar(document, fields.at("version"), "version"),
                                  scalar(document, fields.at("description"), "description"),
-                                 scalar(document, fields.at("upstream_commit"), "upstream_commit")};
+                                 scalar(document, fields.at("upstream_commit"), "upstream_commit"),
+                                 {},
+                                 {}};
         if (!validName(metadata.category))
             document.fail("category", "invalid package category");
         if (!validName(metadata.name))
@@ -217,6 +251,17 @@ PackageIndex loadPackageIndex(const std::string& path) {
         const auto id = metadata.category + "/" + metadata.name;
         if (!seen.insert(id).second)
             document.fail("packages[]", "duplicate package " + id);
+        if (fields.contains("build_dependencies"))
+            metadata.buildDependencies =
+                stringSequence(document, fields.at("build_dependencies"), "build_dependencies");
+        if (fields.contains("runtime_dependencies"))
+            metadata.runtimeDependencies =
+                stringSequence(document, fields.at("runtime_dependencies"), "runtime_dependencies");
+        if (std::find(metadata.buildDependencies.begin(), metadata.buildDependencies.end(), id) !=
+                metadata.buildDependencies.end() ||
+            std::find(metadata.runtimeDependencies.begin(), metadata.runtimeDependencies.end(),
+                      id) != metadata.runtimeDependencies.end())
+            document.fail("packages[]", "package depends on itself");
         index.packages.push_back(std::move(metadata));
     }
     return index;

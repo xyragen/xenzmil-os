@@ -22,6 +22,8 @@ struct PackageMetadata {
     std::string version;
     std::string description;
     std::string upstreamCommit;
+    std::vector<std::string> buildDependencies;
+    std::vector<std::string> runtimeDependencies;
 };
 
 struct PackageIndex {

@@ -12,10 +12,10 @@ The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
 - `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/diffutils`,
-  `sys-apps/file`, `sys-apps/findutils`, `sys-apps/grep`, `sys-apps/gzip`,
-  `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
-  `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`, `sys-apps/which`,
-  `sys-apps/zstd`
+  `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`, `sys-apps/grep`,
+  `sys-apps/gzip`, `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`,
+  `sys-apps/openrc`, `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`,
+  `sys-apps/which`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/m4`,
   `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`,
   `sys-devel/pkgconf`
@@ -41,8 +41,7 @@ These are required before Xenz can compile the rest of the base system:
 - `sys-devel/llvm` with Clang and LLD enabled, for the alternate compiler the
   live development environment is meant to carry
 - `sys-devel/libtool`, `sys-devel/bison`, `sys-devel/flex`,
-  `sys-devel/texinfo`, `sys-devel/gettext`, `sys-devel/patch`, and
-  `sys-apps/gawk`
+  `sys-devel/texinfo`, `sys-devel/gettext`, and `sys-devel/patch`
 - `sys-libs/gmp`, `sys-libs/mpfr`, `sys-libs/mpc`, and `sys-libs/isl` for GCC
 
 The ISO carries Buildroot's x86-64 glibc cross compiler as the temporary seed.

@@ -166,6 +166,10 @@ sys-devel/texinfo
 sys-devel/libtool
 sys-devel/gettext
 sys-devel/cmake
+sys-libs/gmp
+sys-libs/mpfr
+sys-libs/mpc
+sys-libs/isl
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

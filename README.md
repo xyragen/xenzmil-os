@@ -20,7 +20,7 @@ x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
 
 The image provides a live OpenRC system with a shell, `xenz`, package
 metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
-the target x86-64 seed compiler. The autoconf, automake, Bash, bison,
+the target x86-64 seed compiler. The autoconf, automake, Bash, bison, cmake,
 coreutils, Dash, file, flex, gawk, gettext, kbd, kmod, less, libtool, m4,
 make, Meson, Ninja, OpenRC, patch, Perl, pkgconf, procps, Python, texinfo,
 zstd, and library recipes replace the matching Buildroot packages, and the

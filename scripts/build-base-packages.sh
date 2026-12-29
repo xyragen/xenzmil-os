@@ -169,6 +169,7 @@ sys-apps/gzip
 sys-apps/tar
 sys-apps/grep
 sys-apps/sed
+sys-apps/diffutils
 sys-apps/openrc
 "
 

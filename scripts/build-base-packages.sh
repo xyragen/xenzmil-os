@@ -162,6 +162,7 @@ sys-devel/automake
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils
+sys-apps/gawk
 sys-apps/zstd
 sys-apps/file
 sys-apps/less

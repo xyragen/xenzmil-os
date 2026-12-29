@@ -166,6 +166,7 @@ sys-devel/texinfo
 sys-devel/libtool
 sys-devel/gettext
 sys-devel/cmake
+sys-devel/llvm
 sys-libs/gmp
 sys-libs/mpfr
 sys-libs/mpc

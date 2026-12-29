@@ -14,7 +14,8 @@ The current checkout has recipes for:
 - `dev-libs/glib`, `dev-libs/json-c`, `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`, `dev-libs/pcre2`, `dev-libs/tllist`, `dev-libs/utf8proc`
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
-- `gui-wm/sway`, `gui-terminals/foot`
+- `gui-wm/sway`, `gui-apps/swaybg`, `gui-terminals/foot`
+- `x11-drivers/xf86-input-libinput`
 - `media-libs/mesa`
 - `media-fonts/jetbrains-mono`
 - `media-libs/cairo`, `media-libs/fcft`, `media-libs/fontconfig`, `media-libs/freetype`, `media-libs/fribidi`, `media-libs/gdk-pixbuf`, `media-libs/harfbuzz`, `media-libs/libpng`, `media-libs/pango`

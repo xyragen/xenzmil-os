@@ -267,6 +267,8 @@ dev-libs/tllist
 media-libs/fcft
 gui-wm/sway
 gui-terminals/foot
+gui-apps/swaybg
+x11-drivers/xf86-input-libinput
 "
 
 tool_packages="

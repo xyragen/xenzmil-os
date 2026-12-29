@@ -181,6 +181,7 @@ sys-apps/file
 sys-apps/less
 sys-apps/kbd
 sys-apps/kmod
+sys-apps/dracut
 sys-apps/procps
 sys-apps/gzip
 sys-apps/tar

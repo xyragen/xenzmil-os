@@ -12,8 +12,9 @@ The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
 - `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/diffutils`,
-  `sys-apps/dhcpcd`, `sys-apps/dosfstools`, `sys-apps/e2fsprogs`, `sys-apps/eudev`,
-  `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`, `sys-apps/grep`,
+  `sys-apps/dbus`, `sys-apps/dhcpcd`, `sys-apps/dosfstools`, `sys-apps/e2fsprogs`,
+  `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
+  `sys-apps/grep`,
   `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
   `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
   `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`, `sys-apps/util-linux`,
@@ -111,8 +112,7 @@ and networking:
 - `sys-libs/libdrm`, `media-libs/mesa`, and `dev-libs/libinput`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, and `gui-libs/wlroots`
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
-- `sys-apps/dbus` and `sys-apps/elogind` for desktop session services without
-  systemd
+- `sys-apps/elogind` for desktop session services without systemd
 - `media-sound/pipewire`, `media-sound/alsa-lib`, and `media-sound/wireplumber`
 - a desktop environment and its terminal, display manager, fonts, and themes
 - split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,

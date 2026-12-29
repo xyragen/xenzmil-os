@@ -23,12 +23,13 @@ metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
 the target x86-64 seed compiler. The ALSA library, autoconf,
 automake, Bash, bison, ca-certificates, cmake, coreutils, curl, Dash, dbus,
 dhcpcd, dosfstools, dracut, e2fsprogs, eudev, file, flex, gawk, gettext, Git,
-elogind, gmp, GRUB, iproute2, iputils, isl, kbd, kmod, less, libdrm, libevdev,
-libinput, libnl,
+elogind, gmp, GRUB, hwdata, iproute2, iputils, isl, kbd, kmod, less,
+libdisplay-info, libdrm, libevdev, libinput, libnl,
 libtool, Linux firmware, Linux headers, Linux kernel, libxkbcommon, LLVM, m4,
 make, Mesa, Meson,
 mpc, mpfr, Ninja, OpenRC, patch, Perl, pixman, pkgconf, procps, Python,
-shadow, texinfo, util-linux, wayland, wayland-protocols, wpa_supplicant, xenz,
+seatd, shadow, texinfo, util-linux, wayland, wayland-protocols, wpa_supplicant,
+xenz,
 zstd, and library recipes replace the matching Buildroot packages, and the
 target uses merged `/usr`. BusyBox, Lua, tar, and the C++ runtime still come
 from Buildroot. `xenz sync` can advance the configured repository checkouts

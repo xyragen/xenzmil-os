@@ -11,7 +11,7 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
-- `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`
+- `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`
 - `media-libs/mesa`
@@ -22,9 +22,9 @@ The current checkout has recipes for:
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,
   `sys-apps/elogind`, `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
   `sys-apps/grep`,
-  `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
+  `sys-apps/gzip`, `sys-apps/hwdata`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
   `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
-  `sys-apps/procps`, `sys-apps/sed`, `sys-apps/shadow`, `sys-apps/tar`,
+  `sys-apps/procps`, `sys-apps/seatd`, `sys-apps/sed`, `sys-apps/shadow`, `sys-apps/tar`,
   `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/wpa_supplicant`,
   `sys-apps/xenz`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,

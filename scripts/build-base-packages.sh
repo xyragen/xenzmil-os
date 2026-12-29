@@ -202,6 +202,7 @@ sys-apps/dhcpcd
 sys-apps/iputils
 sys-apps/ca-certificates
 sys-apps/openrc
+sys-apps/xenz
 "
 
 for package_id in $base_packages; do

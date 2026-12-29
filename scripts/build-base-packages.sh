@@ -199,6 +199,7 @@ net-misc/curl
 dev-vcs/git
 sys-boot/grub
 sys-apps/dbus
+sys-apps/elogind
 sys-apps/e2fsprogs
 sys-apps/dosfstools
 sys-apps/iproute2
@@ -211,6 +212,7 @@ sys-apps/xenz
 gui-libs/wayland-protocols
 gui-libs/wayland
 x11-libs/pixman
+x11-libs/libxkbcommon
 dev-libs/libevdev
 sys-libs/libdrm
 media-sound/alsa-lib

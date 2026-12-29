@@ -162,6 +162,7 @@ sys-devel/automake
 sys-devel/flex
 sys-devel/bison
 sys-devel/patch
+sys-devel/texinfo
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

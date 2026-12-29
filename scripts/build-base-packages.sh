@@ -138,6 +138,7 @@ export PATH=$packagepatch_root/bin:$PATH
 
 base_packages="
 sys-libs/zlib
+sys-libs/zstd
 sys-libs/bzip2
 sys-libs/xz
 sys-libs/expat
@@ -153,10 +154,17 @@ sys-libs/acl
 sys-libs/libxcrypt
 sys-libs/openssl
 sys-libs/pam
+sys-libs/libyaml
 sys-devel/make
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils
+sys-apps/zstd
+sys-apps/file
+sys-apps/less
+sys-apps/kbd
+sys-apps/kmod
+sys-apps/procps
 sys-apps/openrc
 "
 

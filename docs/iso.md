@@ -21,10 +21,10 @@ that tree into the target root. The build runs `xenz pkg --install` with the
 seed compiler from `buildroot-output/host/bin`, rebuilt against the ISO glibc
 sysroot. Provided markers under `var/db/xenz/provided` record the host build
 toolchain and bootstrap tools for dependency resolution. The base set supplies
-Bash, coreutils, Dash, Perl, make, Meson, Ninja, pkgconf, Python, OpenRC, and
-the sys-libs library recipes; Buildroot's Bash, coreutils, Dash, and Perl are
-disabled in the defconfig, and `BR2_ROOTFS_MERGED_USR` makes `/bin`, `/sbin`,
-and `/lib` links into `/usr`. The Python recipe carries a patch for OpenSSL 4.
+Bash, coreutils, Dash, file, kbd, kmod, less, Perl, make, Meson, Ninja,
+OpenRC, pkgconf, procps, Python, zstd, and the sys-libs library recipes;
+Buildroot's Bash, coreutils, Dash, and Perl are disabled in the defconfig, and
+`BR2_ROOTFS_MERGED_USR` makes `/bin`, `/sbin`, and `/lib` links into `/usr`. The Python recipe carries a patch for OpenSSL 4.
 The build uses the real seed compiler binaries and a small target runner for
 target binaries that must run during cross builds, such as the Python build.
 The seed compiler rebuild key covers only the toolchain settings in the
@@ -38,7 +38,9 @@ to run BusyBox `getty` with the `getty` argument order. The rootfs overlay
 supplies `/etc/conf.d/agetty` and `/etc/conf.d/agetty.ttyS0`, and the OpenRC
 recipe installs getty services for `tty1` and `ttyS0` in the default runlevel.
 The post-build hook removes the BusyBox init scripts, empties the Buildroot
-inittab, and links `/usr/bin/sh` to the Dash recipe shell.
+inittab, and links `/usr/bin/sh` to the Dash recipe shell. The `sys-apps/kbd`
+and `sys-apps/procps` recipes supply the console keymap and `sysctl --system`
+commands used by the OpenRC boot services.
 
 The GRUB live menu in `board/xenzmil/grub.cfg` has one generic entry that boots
 the ISO kernel and initramfs on the video console and the `ttyS0` serial
@@ -47,8 +49,8 @@ about 3 GB of RAM in QEMU to unpack and boot. Buildroot's GRUB ISO support
 emits BIOS and x86-64 UEFI boot records.
 
 The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,
-Lua, libyaml, tar, the C++ runtime, and the seed toolchain runtime still come
-from Buildroot. The package index and source recipes are present, but there
+Lua, tar, the C++ runtime, and the seed toolchain runtime still come from
+Buildroot. The package index and source recipes are present, but there
 are no prebuilt Xenz binary archives. Xenz can build and install recipes into a
 target root, but isolated build chroots, the complete native toolchain recipe
 set, generation based kernel and GRUB integration, and the self-hosting

@@ -11,12 +11,15 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
-- `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/openrc`
+- `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/file`,
+  `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
+  `sys-apps/procps`, `sys-apps/zstd`
 - `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`, `sys-devel/pkgconf`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/libcap`, `sys-libs/libffi`, `sys-libs/libuuid`,
-  `sys-libs/libxcrypt`, `sys-libs/ncurses`, `sys-libs/openssl`, `sys-libs/pam`,
-  `sys-libs/readline`, `sys-libs/sqlite`, `sys-libs/xz`, and `sys-libs/zlib`.
+  `sys-libs/libxcrypt`, `sys-libs/libyaml`, `sys-libs/ncurses`,
+  `sys-libs/openssl`, `sys-libs/pam`, `sys-libs/readline`, `sys-libs/sqlite`,
+  `sys-libs/xz`, `sys-libs/zlib`, and `sys-libs/zstd`.
 
 These are source recipes, not binary packages. The live ISO builds these
 recipes directly into the live root filesystem with the x86-64 seed compiler;
@@ -67,12 +70,10 @@ the stage ordering and isolated sysroot handling before this sequence can run.
 ## Add next: base commands and archive support
 
 - `sys-apps/git` for `xenz sync` and source checkout
-- `sys-apps/tar`, `sys-apps/gzip`, and `sys-apps/zstd` for source extraction and
-  Xenz binary archives
-- `sys-libs/zstd` for the compression library used by Xenz
+- `sys-apps/tar` and `sys-apps/gzip` for source extraction and archives
 - `sys-apps/findutils`, `sys-apps/grep`, `sys-apps/sed`, `sys-apps/diffutils`,
-  `sys-apps/file`, `sys-apps/which`, and `sys-apps/less`
-- `sys-libs/libyaml` for the `xenz` C++ command
+  and `sys-apps/which`
+- `sys-apps/tar` can use `sys-apps/zstd` for zstd archives
 
 Declare `zstd` as both a runtime dependency of Xenz and an archive tool. Keep
 the live ISO package cache format and Xenz archive reader on the same zstd
@@ -99,9 +100,9 @@ compression settings.
 `sys-apps/openrc`, `sys-apps/dash`, and the core shell/library recipes already
 exist. The OpenRC recipe builds with `sys-devel/meson`, installs
 `/sbin/init -> openrc-init`, and starts getty services on `tty1` and `ttyS0`.
-The live ISO boots through OpenRC to a login prompt in QEMU. The keyboard
-mapping and procps `sysctl` services are not in the base set yet, so they
-report errors at boot.
+The live ISO boots through OpenRC to a login prompt in QEMU. The base set now
+also contains `sys-apps/kbd`, `sys-apps/kmod`, and `sys-apps/procps` for the
+keyboard, module, and sysctl boot services.
 
 ## Add for the desktop-capable ISO
 

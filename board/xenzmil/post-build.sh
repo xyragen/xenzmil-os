@@ -66,8 +66,18 @@ build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
 	"$build_root/" "$target_dir/"
 # Linux firmware is the largest part of the live image. Leave it out of the
-# live ISO to keep the image size under control.
+# live ISO to keep the image size under control. Keep the regulatory database
+# so cfg80211 does not warn about a missing regulatory.db at boot.
 rm -rf "$target_dir/usr/lib/firmware"
+mkdir -p "$target_dir/usr/lib/firmware"
+for regulatory_file in regulatory.db regulatory.db.p7s; do
+	if [ ! -e "$build_root/usr/lib/firmware/$regulatory_file" ]; then
+		echo "xenzmil post-build: missing $regulatory_file in build root" >&2
+		exit 1
+	fi
+	cp -a "$build_root/usr/lib/firmware/$regulatory_file" \
+		"$target_dir/usr/lib/firmware/$regulatory_file"
+done
 ln -sfn dash "$target_dir/usr/bin/sh"
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.

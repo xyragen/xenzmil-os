@@ -40,7 +40,8 @@ The current checkout has recipes for:
   `sys-devel/llvm`, `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`,
   `sys-devel/ninja`, `sys-devel/patch`, `sys-devel/pkgconf`, `sys-devel/texinfo`
 - `net-misc/curl`, `sys-boot/grub`, `sys-kernel/linux`,
-  `sys-kernel/linux-firmware`, `sys-kernel/linux-headers`
+  `sys-kernel/linux-firmware`, `sys-kernel/linux-headers`,
+  `sys-kernel/wireless-regdb`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/gmp`, `sys-libs/isl`, `sys-libs/libcap`,
   `sys-libs/libdrm`, `sys-libs/libffi`, `sys-libs/libuuid`, `sys-libs/libxcrypt`,

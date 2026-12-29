@@ -16,7 +16,8 @@ The current checkout has recipes for:
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
 - `media-libs/mesa`
 - `media-sound/alsa-lib`, `media-sound/pipewire`, `media-sound/wireplumber`
-- `x11-libs/libxkbcommon`, `x11-libs/pixman`
+- `x11-libs/libXau`, `x11-libs/libxcb`, `x11-libs/libXdmcp`, `x11-libs/libxkbcommon`, `x11-libs/pixman`, `x11-libs/xtrans`
+- `x11-misc/util-macros`, `x11-proto/xcb-proto`, `x11-proto/xorgproto`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,

@@ -227,6 +227,13 @@ media-sound/pipewire
 media-sound/wireplumber
 media-libs/mesa
 gui-libs/wlroots
+x11-misc/util-macros
+x11-proto/xorgproto
+x11-libs/xtrans
+x11-proto/xcb-proto
+x11-libs/libXau
+x11-libs/libXdmcp
+x11-libs/libxcb
 "
 
 tool_packages="

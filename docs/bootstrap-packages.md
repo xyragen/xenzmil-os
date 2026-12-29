@@ -12,7 +12,7 @@ The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
 - `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/openrc`
-- `sys-devel/make`, `sys-devel/ninja`, `sys-devel/pkgconf`
+- `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`, `sys-devel/pkgconf`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/libcap`, `sys-libs/libffi`, `sys-libs/libuuid`,
   `sys-libs/libxcrypt`, `sys-libs/ncurses`, `sys-libs/openssl`, `sys-libs/pam`,
@@ -29,8 +29,6 @@ These are required before Xenz can compile the rest of the base system:
 - `sys-devel/gcc` (C and C++, with shared libgcc and target headers)
 - `sys-libs/glibc`
 - `sys-kernel/linux-headers`
-- `sys-devel/meson` (required by the existing OpenRC, pkgconf, and libuuid
-  recipes)
 - `sys-devel/cmake`
 - `sys-devel/llvm` with Clang and LLD enabled, for the alternate compiler the
   live development environment is meant to carry
@@ -98,7 +96,7 @@ compression settings.
   system can update its own package manager
 
 `sys-apps/openrc`, `sys-apps/dash`, and the core shell/library recipes already
-exist. The OpenRC recipe needs `sys-devel/meson`; its service defaults and
+exist. The OpenRC recipe builds with `sys-devel/meson`; its service defaults and
 installed init links still need to be verified in a real target root.
 
 ## Add for the desktop-capable ISO

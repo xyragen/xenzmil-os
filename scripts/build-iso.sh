@@ -18,7 +18,7 @@ buildroot_output=$repo_root/buildroot-output
 buildroot_commit=fdd5941e9753447802dc5fdcd67da3fc31f86659
 buildroot_url=https://gitlab.com/buildroot.org/buildroot.git
 external_link=$buildroot_source/board/xenzmil
-iso_name=xenzmil-os-mainline-0.1.iso
+iso_name=xenzmil-os-x86_64-mainline0.1.iso
 
 need_command() {
 	if ! command -v "$1" >/dev/null 2>&1; then

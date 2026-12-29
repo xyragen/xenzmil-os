@@ -3,7 +3,7 @@
 `scripts/build-iso.sh` checks the sibling repositories, clones the pinned
 Buildroot release into `buildroot-src`, applies the XenzmilOS external tree,
 and builds the ISO under `buildroot-output`. It copies the final image to
-`xenzmil-os-mainline-0.1.iso`. The image identifies itself as version `0.1` of
+`xenzmil-os-x86_64-mainline0.1.iso`. The image identifies itself as version `0.1` of
 the `mainline` rolling, unstable channel. The version labels this install-media
 snapshot; repository sync follows configured upstream branches for updates.
 

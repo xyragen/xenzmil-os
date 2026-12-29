@@ -15,7 +15,7 @@ Build the x86-64 ISO with:
 ```
 
 The build uses the pinned Buildroot 2026.11 commit and creates
-`xenzmil-os-mainline-0.1.iso`. Its GRUB image contains both BIOS and x86-64 UEFI
+`xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and x86-64 UEFI
 boot entries. The image currently provides a live shell, `xenz`, package
 metadata, packagepatch, and the listed userland tools. `xenz sync` can advance
 the configured repository checkouts along their upstream branches, but Xenz

@@ -11,6 +11,7 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
+- `dev-libs/libnl`
 - `dev-vcs/git`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
@@ -20,7 +21,8 @@ The current checkout has recipes for:
   `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
   `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
   `sys-apps/procps`, `sys-apps/sed`, `sys-apps/shadow`, `sys-apps/tar`,
-  `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/xenz`, `sys-apps/zstd`
+  `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/wpa_supplicant`,
+  `sys-apps/xenz`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,
   `sys-devel/cmake`, `sys-devel/flex`, `sys-devel/gettext`, `sys-devel/libtool`,
   `sys-devel/llvm`, `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`,
@@ -86,7 +88,6 @@ compression settings.
 ## Add for a bootable installed system
 
 - `sys-apps/kmod` for kernel module loading
-- `sys-apps/wpa_supplicant` for wireless networking
 
 `sys-apps/openrc`, `sys-apps/dash`, and the core shell/library recipes already
 exist. The OpenRC recipe builds with `sys-devel/meson`, installs

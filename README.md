@@ -20,21 +20,19 @@ x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
 
 The image provides a live OpenRC system with a shell, `xenz`, package
 metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
-the target x86-64 seed compiler. The autoconf, automake, Bash, bison, cmake,
-coreutils, Dash, dbus, dhcpcd, dosfstools, e2fsprogs, eudev, file, flex, gawk,
-gettext, gmp, iproute2, iputils, isl, kbd, kmod, less, libtool, Linux headers,
-ca-certificates, curl, dracut, Git, GRUB, Linux firmware, Linux kernel, LLVM,
-m4,
-make, Meson,
-mpc, mpfr, Ninja,
-OpenRC, patch, Perl, pkgconf, procps, Python, shadow, texinfo, util-linux,
-xenz, zstd, and library recipes replace the
-matching Buildroot packages, and the target uses merged `/usr`. BusyBox, Git, Lua, tar, and the C++ runtime still
-come from Buildroot. `xenz sync` can advance the configured repository
-checkouts along their upstream branches, and `xenz pkg --install` builds and
-installs recipes into a target root. Isolated build chroots, binary package
-archives, generation based GRUB entries, a graphical desktop, and the
-remaining bootstrap recipes are still being implemented.
+the target x86-64 seed compiler. The autoconf, automake, Bash, bison,
+ca-certificates, cmake, coreutils, curl, Dash, dbus, dhcpcd, dosfstools,
+dracut, e2fsprogs, eudev, file, flex, gawk, gettext, Git, gmp, GRUB, iproute2,
+iputils, isl, kbd, kmod, less, libnl, libtool, Linux firmware, Linux headers,
+Linux kernel, LLVM, m4, make, Meson, mpc, mpfr, Ninja, OpenRC, patch, Perl,
+pkgconf, procps, Python, shadow, texinfo, util-linux, wpa_supplicant, xenz,
+zstd, and library recipes replace the matching Buildroot packages, and the
+target uses merged `/usr`. BusyBox, Lua, tar, and the C++ runtime still come
+from Buildroot. `xenz sync` can advance the configured repository checkouts
+along their upstream branches, and `xenz pkg --install` builds and installs
+recipes into a target root. Isolated build chroots, binary package archives,
+generation based GRUB entries, a graphical desktop, and the remaining
+bootstrap recipes are still being implemented.
 
 See [the bootstrap package checklist](docs/bootstrap-packages.md) for the
 missing recipes needed for a first installed system and the intended build

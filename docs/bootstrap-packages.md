@@ -11,11 +11,12 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/lua`, `dev-lang/perl`, `dev-lang/python`
-- `dev-libs/glib`, `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`, `dev-libs/pcre2`
+- `dev-libs/glib`, `dev-libs/json-c`, `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`, `dev-libs/pcre2`
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
 - `media-libs/mesa`
-- `media-libs/fontconfig`, `media-libs/freetype`
+- `media-fonts/jetbrains-mono`
+- `media-libs/cairo`, `media-libs/fontconfig`, `media-libs/freetype`, `media-libs/fribidi`, `media-libs/gdk-pixbuf`, `media-libs/harfbuzz`, `media-libs/libpng`, `media-libs/pango`
 - `media-sound/alsa-lib`, `media-sound/pipewire`, `media-sound/wireplumber`
 - `x11-base/xorg-server`
 - `x11-libs/libXau`, `x11-libs/libxcb`, `x11-libs/libXdmcp`, `x11-libs/libxkbcommon`, `x11-libs/pixman`, `x11-libs/xtrans`

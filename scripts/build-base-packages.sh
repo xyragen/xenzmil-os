@@ -254,6 +254,14 @@ media-libs/freetype
 media-libs/fontconfig
 x11-libs/libXfont2
 x11-base/xorg-server
+media-libs/libpng
+media-libs/fribidi
+dev-libs/json-c
+media-libs/harfbuzz
+media-libs/cairo
+media-libs/gdk-pixbuf
+media-fonts/jetbrains-mono
+media-libs/pango
 "
 
 tool_packages="

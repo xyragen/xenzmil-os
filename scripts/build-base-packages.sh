@@ -161,6 +161,7 @@ sys-devel/autoconf
 sys-devel/automake
 sys-devel/flex
 sys-devel/bison
+sys-devel/patch
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

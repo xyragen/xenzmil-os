@@ -17,20 +17,26 @@ Build the x86-64 ISO with:
 The build uses the pinned Buildroot 2026.11 commit and creates
 `xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and
 x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
+The root filesystem is stored as a compressed squashfs image at
+`/live/rootfs.squashfs`. A small static initramfs (`board/xenzmil/live-init.c`)
+mounts the image read-only through a loop device, layers a tmpfs overlay over
+it, and starts OpenRC in the merged root. This keeps the GRUB initrd small.
 
 The image provides a live OpenRC system with a shell, `xenz`, package
 metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
 the target x86-64 seed compiler. The ALSA library, autoconf,
 automake, Bash, bison, ca-certificates, cmake, coreutils, curl, Dash, dbus,
 dhcpcd, dosfstools, dracut, e2fsprogs, eudev, file, flex, gawk, gettext, Git,
-elogind, gmp, GRUB, hwdata, iproute2, iputils, isl, kbd, kmod, less,
+elogind, GLib, gmp, GRUB, hwdata, iproute2, iputils, isl, kbd, kmod, less,
 libdisplay-info, libdrm, libevdev, libinput, libnl,
-libtool, Linux firmware, Linux headers, Linux kernel, libxkbcommon, LLVM, m4,
+libtool, Linux firmware, Linux headers, Linux kernel, libxkbcommon, LLVM, Lua,
+m4,
 make, Mesa, Meson,
-mpc, mpfr, Ninja, OpenRC, patch, Perl, PipeWire, pixman, pkgconf, procps,
+mpc, mpfr, Ninja, OpenRC, patch, PCRE2, Perl, PipeWire, pixman, pkgconf,
+procps,
 Python,
-seatd, shadow, texinfo, util-linux, wayland, wayland-protocols, wlroots,
-wpa_supplicant, xenz,
+seatd, shadow, texinfo, util-linux, wayland, wayland-protocols, WirePlumber,
+wlroots, wpa_supplicant, xenz,
 zstd, and library recipes replace the matching Buildroot packages, and the
 target uses merged `/usr`. BusyBox, Lua, tar, and the C++ runtime still come
 from Buildroot. `xenz sync` can advance the configured repository checkouts

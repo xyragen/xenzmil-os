@@ -10,12 +10,12 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 
 The current checkout has recipes for:
 
-- `dev-lang/perl`, `dev-lang/python`
-- `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`
+- `dev-lang/lua`, `dev-lang/perl`, `dev-lang/python`
+- `dev-libs/glib`, `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`, `dev-libs/pcre2`
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
 - `media-libs/mesa`
-- `media-sound/alsa-lib`, `media-sound/pipewire`
+- `media-sound/alsa-lib`, `media-sound/pipewire`, `media-sound/wireplumber`
 - `x11-libs/libxkbcommon`, `x11-libs/pixman`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
@@ -106,7 +106,6 @@ These can follow the first bootable base; they are not required to get a shell
 and networking:
 
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
-- `media-sound/wireplumber`
 - a desktop environment and its terminal, display manager, fonts, and themes
 - split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,
   and `drivers/x11-nvidia` packages as the specs require

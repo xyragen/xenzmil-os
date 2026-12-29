@@ -211,6 +211,9 @@ sys-apps/wpa_supplicant
 sys-apps/ca-certificates
 sys-apps/openrc
 sys-apps/xenz
+dev-libs/pcre2
+dev-libs/glib
+dev-lang/lua
 gui-libs/wayland
 gui-libs/wayland-protocols
 x11-libs/pixman
@@ -221,6 +224,7 @@ dev-libs/libdisplay-info
 sys-libs/libdrm
 media-sound/alsa-lib
 media-sound/pipewire
+media-sound/wireplumber
 media-libs/mesa
 gui-libs/wlroots
 "

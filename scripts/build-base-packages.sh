@@ -189,6 +189,7 @@ sys-apps/diffutils
 sys-apps/findutils
 sys-apps/which
 sys-apps/util-linux
+sys-apps/shadow
 sys-apps/eudev
 sys-apps/dbus
 sys-apps/e2fsprogs

@@ -208,6 +208,12 @@ sys-apps/wpa_supplicant
 sys-apps/ca-certificates
 sys-apps/openrc
 sys-apps/xenz
+gui-libs/wayland-protocols
+gui-libs/wayland
+x11-libs/pixman
+dev-libs/libevdev
+sys-libs/libdrm
+media-sound/alsa-lib
 "
 
 for package_id in $base_packages; do

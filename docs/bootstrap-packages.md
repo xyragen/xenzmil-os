@@ -17,7 +17,9 @@ The current checkout has recipes for:
 - `media-libs/mesa`
 - `media-sound/alsa-lib`, `media-sound/pipewire`, `media-sound/wireplumber`
 - `x11-libs/libXau`, `x11-libs/libxcb`, `x11-libs/libXdmcp`, `x11-libs/libxkbcommon`, `x11-libs/pixman`, `x11-libs/xtrans`
-- `x11-misc/util-macros`, `x11-proto/xcb-proto`, `x11-proto/xorgproto`
+- `x11-apps/xkbcomp`
+- `x11-libs/libX11`, `x11-libs/libXcursor`, `x11-libs/libXext`, `x11-libs/libXfixes`, `x11-libs/libXi`, `x11-libs/libXinerama`, `x11-libs/libXrandr`, `x11-libs/libXrender`, `x11-libs/libXtst`, `x11-libs/libfontenc`, `x11-libs/libpciaccess`, `x11-libs/libxcvt`, `x11-libs/libxkbfile`, `x11-libs/libxshmfence`
+- `x11-misc/util-macros`, `x11-misc/xkeyboard-config`, `x11-proto/xcb-proto`, `x11-proto/xorgproto`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,

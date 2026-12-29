@@ -220,6 +220,7 @@ dev-libs/libinput
 dev-libs/libdisplay-info
 sys-libs/libdrm
 media-sound/alsa-lib
+media-sound/pipewire
 media-libs/mesa
 gui-libs/wlroots
 "

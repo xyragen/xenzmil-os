@@ -154,6 +154,7 @@ sys-libs/libxcrypt
 sys-libs/openssl
 sys-libs/pam
 sys-libs/libyaml
+dev-libs/libnl
 sys-devel/make
 sys-devel/m4
 sys-devel/autoconf
@@ -203,6 +204,7 @@ sys-apps/dosfstools
 sys-apps/iproute2
 sys-apps/dhcpcd
 sys-apps/iputils
+sys-apps/wpa_supplicant
 sys-apps/ca-certificates
 sys-apps/openrc
 sys-apps/xenz

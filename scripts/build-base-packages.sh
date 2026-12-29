@@ -159,6 +159,7 @@ sys-devel/make
 sys-devel/m4
 sys-devel/autoconf
 sys-devel/automake
+sys-devel/flex
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

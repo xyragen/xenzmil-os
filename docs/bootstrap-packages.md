@@ -24,7 +24,7 @@ The current checkout has recipes for:
   `sys-devel/cmake`, `sys-devel/flex`, `sys-devel/gettext`, `sys-devel/libtool`,
   `sys-devel/llvm`, `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`,
   `sys-devel/ninja`, `sys-devel/patch`, `sys-devel/pkgconf`, `sys-devel/texinfo`
-- `sys-kernel/linux`, `sys-kernel/linux-headers`
+- `sys-kernel/linux`, `sys-kernel/linux-firmware`, `sys-kernel/linux-headers`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/gmp`, `sys-libs/isl`, `sys-libs/libcap`,
   `sys-libs/libffi`, `sys-libs/libuuid`, `sys-libs/libxcrypt`,
@@ -84,7 +84,6 @@ compression settings.
 
 ## Add for a bootable installed system
 
-- `sys-kernel/linux-firmware` for common physical hardware
 - `sys-apps/kmod` for kernel module loading
 - `sys-boot/grub` with both `i386-pc` and `x86_64-efi` platform files
 - `sys-apps/wpa_supplicant` for wireless networking

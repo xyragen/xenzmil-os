@@ -22,10 +22,10 @@ The image provides a live OpenRC system with a shell, `xenz`, package
 metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
 the target x86-64 seed compiler. The autoconf, automake, Bash, bison,
 coreutils, Dash, file, flex, gawk, kbd, kmod, less, m4, make, Meson, Ninja,
-OpenRC, Perl, pkgconf, procps, Python, zstd, and library recipes replace the
-matching Buildroot packages, and the target uses merged `/usr`. BusyBox,
-Git, Lua, tar, and the C++ runtime still come from Buildroot. `xenz sync`
-can advance the configured repository checkouts along their upstream
+OpenRC, patch, Perl, pkgconf, procps, Python, zstd, and library recipes
+replace the matching Buildroot packages, and the target uses merged `/usr`.
+BusyBox, Git, Lua, tar, and the C++ runtime still come from Buildroot. `xenz
+sync` can advance the configured repository checkouts along their upstream
 branches, and `xenz pkg --install` builds and installs recipes into a target
 root. Isolated build chroots, binary package archives, generation based GRUB
 entries, a graphical desktop, and the remaining bootstrap recipes are still

@@ -186,9 +186,11 @@ sys-apps/kmod
 sys-apps/dracut
 sys-apps/procps
 sys-apps/gzip
+sys-apps/hwdata
 sys-apps/tar
 sys-apps/grep
 sys-apps/sed
+sys-apps/seatd
 sys-apps/diffutils
 sys-apps/findutils
 sys-apps/which
@@ -215,6 +217,7 @@ x11-libs/pixman
 x11-libs/libxkbcommon
 dev-libs/libevdev
 dev-libs/libinput
+dev-libs/libdisplay-info
 sys-libs/libdrm
 media-sound/alsa-lib
 media-libs/mesa

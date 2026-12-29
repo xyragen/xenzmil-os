@@ -20,6 +20,7 @@ The current checkout has recipes for:
   `sys-devel/cmake`, `sys-devel/flex`, `sys-devel/gettext`, `sys-devel/libtool`,
   `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`,
   `sys-devel/patch`, `sys-devel/pkgconf`, `sys-devel/texinfo`
+- `sys-kernel/linux-headers`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/gmp`, `sys-libs/isl`, `sys-libs/libcap`,
   `sys-libs/libffi`, `sys-libs/libuuid`, `sys-libs/libxcrypt`,
@@ -38,7 +39,6 @@ These are required before Xenz can compile the rest of the base system:
 - `sys-devel/binutils`
 - `sys-devel/gcc` (C and C++, with shared libgcc and target headers)
 - `sys-libs/glibc`
-- `sys-kernel/linux-headers`
 - `sys-devel/llvm` with Clang and LLD enabled, for the alternate compiler the
   live development environment is meant to carry
 

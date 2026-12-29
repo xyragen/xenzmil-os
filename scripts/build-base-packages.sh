@@ -173,6 +173,7 @@ sys-libs/mpc
 sys-libs/isl
 sys-kernel/linux-headers
 sys-kernel/linux
+sys-kernel/linux-firmware
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

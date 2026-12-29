@@ -32,11 +32,22 @@ for required_path in "$binaries_dir/bzImage" "$binaries_dir/grub-eltorito.img" \
 	fi
 done
 
+for regulatory_file in regulatory.db regulatory.db.p7s; do
+	if [ ! -e "$buildroot_output/target/usr/lib/firmware/$regulatory_file" ]; then
+		echo "xenzmil post-image: missing firmware file: $regulatory_file" >&2
+		exit 1
+	fi
+done
+
 rm -rf "$iso_dir" "$initramfs_dir"
 mkdir -p "$iso_dir/boot/grub" "$iso_dir/live" \
 	"$initramfs_dir/dev" "$initramfs_dir/proc" "$initramfs_dir/sys" \
 	"$initramfs_dir/cdrom" "$initramfs_dir/lower" \
-	"$initramfs_dir/overlay" "$initramfs_dir/newroot"
+	"$initramfs_dir/overlay" "$initramfs_dir/newroot" \
+	"$initramfs_dir/lib/firmware"
+cp "$buildroot_output/target/usr/lib/firmware/regulatory.db" \
+	"$buildroot_output/target/usr/lib/firmware/regulatory.db.p7s" \
+	"$initramfs_dir/lib/firmware/"
 
 "$host_dir/bin/x86_64-buildroot-linux-gnu-gcc" -static -Os -s \
 	-march=x86-64 -mtune=generic -Wall -Wextra \

@@ -63,9 +63,17 @@ cp "$cache_dir/index.yml" "$db_index_dir/index.yml"
 "$repo_root/scripts/build-base-packages.sh"
 build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 
-rsync -a --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
+rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
 	"$build_root/" "$target_dir/"
 ln -sfn dash "$target_dir/usr/bin/sh"
+# Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
+# symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.
+if [ -d "$target_dir/usr/lib64" ] && [ ! -L "$target_dir/usr/lib64" ]; then
+	cp -a "$target_dir/usr/lib64/." "$target_dir/usr/lib/"
+	rm -rf "$target_dir/usr/lib64"
+fi
+ln -snf lib "$target_dir/lib64"
+ln -snf lib "$target_dir/usr/lib64"
 
 rm -f "$target_dir"/etc/init.d/S* "$target_dir"/etc/init.d/rcS \
 	"$target_dir"/etc/init.d/rcK

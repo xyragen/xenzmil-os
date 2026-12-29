@@ -133,7 +133,7 @@ if [ "$old_bootstrap_signature" != "$bootstrap_signature" ]; then
 		-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
 fi
 
-iso_path=$buildroot_output/images/rootfs.iso9660
+iso_path=$buildroot_output/images/xenzmil-os.iso
 if [ ! -s "$iso_path" ]; then
 	echo "build-iso: Buildroot did not produce $iso_path" >&2
 	exit 1

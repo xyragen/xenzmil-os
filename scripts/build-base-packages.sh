@@ -160,6 +160,7 @@ sys-devel/m4
 sys-devel/autoconf
 sys-devel/automake
 sys-devel/flex
+sys-devel/bison
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

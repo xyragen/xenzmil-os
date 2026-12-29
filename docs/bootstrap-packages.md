@@ -15,7 +15,7 @@ The current checkout has recipes for:
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
 - `media-libs/mesa`
-- `media-sound/alsa-lib`
+- `media-sound/alsa-lib`, `media-sound/pipewire`
 - `x11-libs/libxkbcommon`, `x11-libs/pixman`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
@@ -106,7 +106,7 @@ These can follow the first bootable base; they are not required to get a shell
 and networking:
 
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
-- `media-sound/pipewire` and `media-sound/wireplumber`
+- `media-sound/wireplumber`
 - a desktop environment and its terminal, display manager, fonts, and themes
 - split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,
   and `drivers/x11-nvidia` packages as the specs require

@@ -19,7 +19,7 @@ The current checkout has recipes for:
   `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
   `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
   `sys-apps/procps`, `sys-apps/sed`, `sys-apps/shadow`, `sys-apps/tar`,
-  `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/zstd`
+  `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/xenz`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,
   `sys-devel/cmake`, `sys-devel/flex`, `sys-devel/gettext`, `sys-devel/libtool`,
   `sys-devel/llvm`, `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`,
@@ -88,8 +88,6 @@ compression settings.
 - `sys-apps/kmod` for kernel module loading
 - `sys-boot/grub` with both `i386-pc` and `x86_64-efi` platform files
 - `sys-apps/wpa_supplicant` for wireless networking
-- `sys-apps/xenz`, built from the sibling `xenz-util` source, so an installed
-  system can update its own package manager
 
 `sys-apps/openrc`, `sys-apps/dash`, and the core shell/library recipes already
 exist. The OpenRC recipe builds with `sys-devel/meson`, installs

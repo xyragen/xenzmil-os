@@ -191,6 +191,7 @@ sys-apps/which
 sys-apps/util-linux
 sys-apps/e2fsprogs
 sys-apps/dosfstools
+sys-apps/iproute2
 sys-apps/openrc
 "
 

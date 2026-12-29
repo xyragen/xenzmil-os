@@ -219,10 +219,6 @@ sys-libs/libdrm
 media-sound/alsa-lib
 "
 
-for package_id in $base_packages; do
-	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
-done
-
 tool_packages="
 sys-devel/meson
 sys-devel/ninja
@@ -232,6 +228,10 @@ dev-lang/perl
 "
 
 for package_id in $tool_packages; do
+	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
+done
+
+for package_id in $base_packages; do
 	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
 done
 

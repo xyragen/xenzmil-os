@@ -165,6 +165,7 @@ sys-devel/patch
 sys-devel/texinfo
 sys-devel/libtool
 sys-devel/gettext
+sys-devel/cmake
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

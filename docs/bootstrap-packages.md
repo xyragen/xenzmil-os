@@ -11,7 +11,7 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
-- `dev-libs/libevdev`, `dev-libs/libnl`
+- `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`
 - `media-sound/alsa-lib`
@@ -104,7 +104,7 @@ keyboard, module, and sysctl boot services.
 These can follow the first bootable base; they are not required to get a shell
 and networking:
 
-- `media-libs/mesa` and `dev-libs/libinput`
+- `media-libs/mesa`
 - `gui-libs/wlroots`
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
 - `media-sound/pipewire` and `media-sound/wireplumber`

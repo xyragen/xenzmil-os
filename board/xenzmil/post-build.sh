@@ -65,6 +65,9 @@ build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 
 rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
 	"$build_root/" "$target_dir/"
+# Linux firmware is the largest part of the live image. Leave it out of the
+# live ISO to keep the image size under control.
+rm -rf "$target_dir/usr/lib/firmware"
 ln -sfn dash "$target_dir/usr/bin/sh"
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.

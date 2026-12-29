@@ -156,6 +156,7 @@ sys-libs/openssl
 sys-libs/pam
 sys-libs/libyaml
 sys-devel/make
+sys-devel/m4
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

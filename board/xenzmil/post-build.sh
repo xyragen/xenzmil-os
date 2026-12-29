@@ -18,8 +18,10 @@ workspace_root=$(dirname -- "$repo_root")
 package_repo=$workspace_root/xenz-pkg-repo
 index_repo=$workspace_root/xenzmil-index
 packagepatch_root=$workspace_root/pakpatch
+buildroot_host=$(CDPATH= cd -- "$target_dir/../host" && pwd -P)
 cache_dir=$target_dir/var/cache/xenz/pkgs
 db_index_dir=$target_dir/var/db/xenz/index
+bootstrap_host=$target_dir/usr/libexec/xenz/bootstrap/host
 
 for required_path in "$package_repo" "$index_repo/scripts/indexPackages.lua" \
 	"$packagepatch_root/bin/packagepatch" "$packagepatch_root/src"; do
@@ -36,6 +38,21 @@ for category in "$package_repo"/*; do
 done
 cp -a "$packagepatch_root/bin" "$packagepatch_root/src" \
 	"$target_dir/usr/libexec/packagepatch/"
+
+rm -rf "$bootstrap_host"
+mkdir -p "$bootstrap_host/bin" "$bootstrap_host/lib/gcc" "$bootstrap_host/libexec/gcc"
+cp -a "$buildroot_host/bin/toolchain-wrapper" \
+	"$buildroot_host"/bin/x86_64-buildroot-linux-gnu-* "$bootstrap_host/bin/"
+cp -a "$buildroot_host/lib/gcc/x86_64-buildroot-linux-gnu" "$bootstrap_host/lib/gcc/"
+cp -a "$buildroot_host/libexec/gcc/x86_64-buildroot-linux-gnu" \
+	"$bootstrap_host/libexec/gcc/"
+cp -a "$buildroot_host/x86_64-buildroot-linux-gnu" "$bootstrap_host/"
+for library in gmp mpc mpfr z; do
+	for file in "$buildroot_host/lib/lib$library.so"*; do
+		[ -e "$file" ] || continue
+		cp -a "$file" "$bootstrap_host/lib/"
+	done
+done
 
 lua "$index_repo/scripts/indexPackages.lua" "$package_repo" \
 	"$cache_dir/index.yml" "$packagepatch_root"

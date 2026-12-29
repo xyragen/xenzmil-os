@@ -13,6 +13,14 @@ rootfs post-build hook copies package recipes and patch overlays from
 packagepatch Lua tool from the sibling `pakpatch` checkout. Buildroot's GRUB
 ISO support emits BIOS and x86-64 UEFI boot records.
 
+The image carries a temporary x86-64 glibc cross compiler under
+`/usr/libexec/xenz/bootstrap/host`. Buildroot's host binutils and GCC programs
+are rebuilt against the ISO's glibc sysroot so they run on the x86-64 baseline
+instead of inheriting the build host's CPU requirement. A BIOS QEMU run using
+the generic `qemu64` CPU booted to a shell; the seed GCC and G++ each compiled
+and ran a test program there. The seed is temporary: the native installed
+toolchain is intended to come from the Xenz package recipes.
+
 The current root filesystem is a Buildroot live environment. The package
 index and source recipes are present, but there are no prebuilt Xenz binary
 archives. Xenz package installation and isolated source builds are not yet

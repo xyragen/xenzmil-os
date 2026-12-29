@@ -65,10 +65,61 @@ else
 	ln -s "$repo_root/board/xenzmil" "$external_link"
 fi
 
+if [ ! -e "$buildroot_source/board/xenzmil/grub-efi.cfg" ]; then
+	mkdir -p "$buildroot_source/board/xenzmil"
+	cp "$repo_root/board/xenzmil/grub-efi.cfg" \
+		"$buildroot_source/board/xenzmil/grub-efi.cfg"
+fi
+
 make -C "$buildroot_source" O="$buildroot_output" BR2_EXTERNAL="$repo_root" \
+	CFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+	CXXFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+	HOST_CFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+	HOST_CXXFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
 	xenzmil_x86_64_defconfig
 make -C "$buildroot_source" O="$buildroot_output" BR2_EXTERNAL="$repo_root" \
+	CFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+	CXXFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+	HOST_CFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+	HOST_CXXFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
 	-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
+
+bootstrap_cc=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-gcc
+bootstrap_cxx=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-g++
+bootstrap_stamp=$buildroot_output/host/.xenz-glibc-bootstrap-compiler
+bootstrap_config_hash=$(sha256sum "$repo_root/configs/xenzmil_x86_64_defconfig" | awk '{print $1}')
+bootstrap_signature=$buildroot_commit:$bootstrap_config_hash:glibc-host-compiler-v2
+old_bootstrap_signature=
+if [ -f "$bootstrap_stamp" ]; then
+	old_bootstrap_signature=$(cat "$bootstrap_stamp")
+fi
+
+if [ "$old_bootstrap_signature" != "$bootstrap_signature" ]; then
+	make -C "$buildroot_source" O="$buildroot_output" \
+		HOSTCC=/usr/bin/gcc HOSTCXX=/usr/bin/g++ \
+		host-binutils-dirclean host-gcc-final-dirclean
+	make -C "$buildroot_source" O="$buildroot_output" \
+		CFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+		CXXFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+		HOSTCC="$bootstrap_cc" HOSTCXX="$bootstrap_cxx" \
+		HOST_CFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+		HOST_CXXFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+		-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}" host-binutils
+	make -C "$buildroot_source" O="$buildroot_output" \
+		CFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+		CXXFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+		HOSTCC="$bootstrap_cc" HOSTCXX="$bootstrap_cxx" \
+		HOST_CFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+		HOST_CXXFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+		-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}" host-gcc-final
+	printf '%s\n' "$bootstrap_signature" > "$bootstrap_stamp"
+	make -C "$buildroot_source" O="$buildroot_output" BR2_EXTERNAL="$repo_root" \
+		CFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+		CXXFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
+		HOST_CFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+		HOST_CXXFLAGS="-O2 -march=x86-64 -mtune=generic -I$buildroot_output/host/include" \
+		-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
+fi
 
 iso_path=$buildroot_output/images/rootfs.iso9660
 if [ ! -s "$iso_path" ]; then

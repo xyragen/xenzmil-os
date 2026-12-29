@@ -12,10 +12,11 @@ The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
 - `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/diffutils`,
-  `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`, `sys-apps/grep`,
-  `sys-apps/gzip`, `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`,
-  `sys-apps/openrc`, `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`,
-  `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/zstd`
+  `sys-apps/dosfstools`, `sys-apps/e2fsprogs`, `sys-apps/file`,
+  `sys-apps/findutils`, `sys-apps/gawk`, `sys-apps/grep`, `sys-apps/gzip`,
+  `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
+  `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`, `sys-apps/util-linux`,
+  `sys-apps/which`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,
   `sys-devel/cmake`, `sys-devel/flex`, `sys-devel/gettext`, `sys-devel/libtool`,
   `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`,
@@ -88,8 +89,6 @@ compression settings.
 - `sys-apps/kmod` for kernel module loading
 - `sys-apps/dracut` for initramfs generation
 - `sys-boot/grub` with both `i386-pc` and `x86_64-efi` platform files
-- `sys-apps/e2fsprogs`, and `sys-apps/dosfstools` for inspection and
-  formatting of common install filesystems
 - `sys-apps/shadow` for accounts and password tools
 - `sys-apps/eudev` for device discovery
 - `sys-apps/dhcpcd`, `sys-apps/iproute2`, `sys-apps/iputils`, and

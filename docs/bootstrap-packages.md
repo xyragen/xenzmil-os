@@ -11,8 +11,8 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
-- `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/diffutils`,
-  `sys-apps/dbus`, `sys-apps/dhcpcd`, `sys-apps/dosfstools`, `sys-apps/e2fsprogs`,
+- `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
+  `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`, `sys-apps/dosfstools`, `sys-apps/e2fsprogs`,
   `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
   `sys-apps/grep`,
   `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
@@ -90,7 +90,6 @@ compression settings.
 - `sys-apps/dracut` for initramfs generation
 - `sys-boot/grub` with both `i386-pc` and `x86_64-efi` platform files
 - `sys-apps/wpa_supplicant` for wireless networking
-- `sys-apps/ca-certificates` for verified HTTPS repository access
 - `sys-apps/xenz`, built from the sibling `xenz-util` source, so an installed
   system can update its own package manager
 

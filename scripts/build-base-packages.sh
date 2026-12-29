@@ -170,6 +170,7 @@ sys-apps/tar
 sys-apps/grep
 sys-apps/sed
 sys-apps/diffutils
+sys-apps/findutils
 sys-apps/openrc
 "
 

@@ -170,6 +170,7 @@ sys-libs/gmp
 sys-libs/mpfr
 sys-libs/mpc
 sys-libs/isl
+sys-kernel/linux-headers
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils

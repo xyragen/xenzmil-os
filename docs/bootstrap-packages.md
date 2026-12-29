@@ -11,8 +11,11 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
-- `dev-libs/libnl`
+- `dev-libs/libevdev`, `dev-libs/libnl`
 - `dev-vcs/git`
+- `gui-libs/wayland`, `gui-libs/wayland-protocols`
+- `media-sound/alsa-lib`
+- `x11-libs/pixman`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,
@@ -31,7 +34,7 @@ The current checkout has recipes for:
   `sys-kernel/linux-firmware`, `sys-kernel/linux-headers`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/gmp`, `sys-libs/isl`, `sys-libs/libcap`,
-  `sys-libs/libffi`, `sys-libs/libuuid`, `sys-libs/libxcrypt`,
+  `sys-libs/libdrm`, `sys-libs/libffi`, `sys-libs/libuuid`, `sys-libs/libxcrypt`,
   `sys-libs/libyaml`, `sys-libs/mpc`, `sys-libs/mpfr`, `sys-libs/ncurses`,
   `sys-libs/openssl`, `sys-libs/pam`, `sys-libs/readline`, `sys-libs/sqlite`,
   `sys-libs/xz`, `sys-libs/zlib`, and `sys-libs/zstd`.
@@ -101,11 +104,11 @@ keyboard, module, and sysctl boot services.
 These can follow the first bootable base; they are not required to get a shell
 and networking:
 
-- `sys-libs/libdrm`, `media-libs/mesa`, and `dev-libs/libinput`
-- `gui-libs/wayland`, `gui-libs/wayland-protocols`, and `gui-libs/wlroots`
+- `media-libs/mesa` and `dev-libs/libinput`
+- `gui-libs/wlroots`
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
 - `sys-apps/elogind` for desktop session services without systemd
-- `media-sound/pipewire`, `media-sound/alsa-lib`, and `media-sound/wireplumber`
+- `media-sound/pipewire` and `media-sound/wireplumber`
 - a desktop environment and its terminal, display manager, fonts, and themes
 - split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,
   and `drivers/x11-nvidia` packages as the specs require

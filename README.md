@@ -20,12 +20,13 @@ x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
 
 The image provides a live OpenRC system with a shell, `xenz`, package
 metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
-the target x86-64 seed compiler. The autoconf, automake, Bash, bison,
-ca-certificates, cmake, coreutils, curl, Dash, dbus, dhcpcd, dosfstools,
-dracut, e2fsprogs, eudev, file, flex, gawk, gettext, Git, gmp, GRUB, iproute2,
-iputils, isl, kbd, kmod, less, libnl, libtool, Linux firmware, Linux headers,
-Linux kernel, LLVM, m4, make, Meson, mpc, mpfr, Ninja, OpenRC, patch, Perl,
-pkgconf, procps, Python, shadow, texinfo, util-linux, wpa_supplicant, xenz,
+the target x86-64 seed compiler. The ALSA library, autoconf,
+automake, Bash, bison, ca-certificates, cmake, coreutils, curl, Dash, dbus,
+dhcpcd, dosfstools, dracut, e2fsprogs, eudev, file, flex, gawk, gettext, Git,
+gmp, GRUB, iproute2, iputils, isl, kbd, kmod, less, libdrm, libevdev, libnl,
+libtool, Linux firmware, Linux headers, Linux kernel, LLVM, m4, make, Meson,
+mpc, mpfr, Ninja, OpenRC, patch, Perl, pixman, pkgconf, procps, Python,
+shadow, texinfo, util-linux, wayland, wayland-protocols, wpa_supplicant, xenz,
 zstd, and library recipes replace the matching Buildroot packages, and the
 target uses merged `/usr`. BusyBox, Lua, tar, and the C++ runtime still come
 from Buildroot. `xenz sync` can advance the configured repository checkouts

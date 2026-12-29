@@ -262,6 +262,11 @@ media-libs/cairo
 media-libs/gdk-pixbuf
 media-fonts/jetbrains-mono
 media-libs/pango
+dev-libs/utf8proc
+dev-libs/tllist
+media-libs/fcft
+gui-wm/sway
+gui-terminals/foot
 "
 
 tool_packages="

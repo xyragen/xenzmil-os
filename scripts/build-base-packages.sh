@@ -188,6 +188,7 @@ sys-apps/sed
 sys-apps/diffutils
 sys-apps/findutils
 sys-apps/which
+sys-apps/util-linux
 sys-apps/openrc
 "
 

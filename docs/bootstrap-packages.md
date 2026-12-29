@@ -15,7 +15,9 @@ The current checkout has recipes for:
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
 - `media-libs/mesa`
+- `media-libs/fontconfig`, `media-libs/freetype`
 - `media-sound/alsa-lib`, `media-sound/pipewire`, `media-sound/wireplumber`
+- `x11-base/xorg-server`
 - `x11-libs/libXau`, `x11-libs/libxcb`, `x11-libs/libXdmcp`, `x11-libs/libxkbcommon`, `x11-libs/pixman`, `x11-libs/xtrans`
 - `x11-apps/xkbcomp`
 - `x11-libs/libX11`, `x11-libs/libXcursor`, `x11-libs/libXext`, `x11-libs/libXfixes`, `x11-libs/libXi`, `x11-libs/libXinerama`, `x11-libs/libXrandr`, `x11-libs/libXrender`, `x11-libs/libXtst`, `x11-libs/libfontenc`, `x11-libs/libpciaccess`, `x11-libs/libxcvt`, `x11-libs/libxkbfile`, `x11-libs/libxshmfence`

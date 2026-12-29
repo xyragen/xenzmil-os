@@ -250,6 +250,10 @@ x11-libs/libxcvt
 x11-libs/libxshmfence
 x11-misc/xkeyboard-config
 x11-apps/xkbcomp
+media-libs/freetype
+media-libs/fontconfig
+x11-libs/libXfont2
+x11-base/xorg-server
 "
 
 tool_packages="

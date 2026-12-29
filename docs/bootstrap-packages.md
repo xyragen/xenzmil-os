@@ -15,11 +15,11 @@ The current checkout has recipes for:
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`
 - `media-sound/alsa-lib`
-- `x11-libs/pixman`
+- `x11-libs/libxkbcommon`, `x11-libs/pixman`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,
-  `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
+  `sys-apps/elogind`, `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
   `sys-apps/grep`,
   `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
   `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
@@ -107,7 +107,6 @@ and networking:
 - `media-libs/mesa` and `dev-libs/libinput`
 - `gui-libs/wlroots`
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
-- `sys-apps/elogind` for desktop session services without systemd
 - `media-sound/pipewire` and `media-sound/wireplumber`
 - a desktop environment and its terminal, display manager, fonts, and themes
 - split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,

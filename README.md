@@ -23,8 +23,9 @@ metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
 the target x86-64 seed compiler. The autoconf, automake, Bash, bison, cmake,
 coreutils, Dash, file, flex, gawk, gettext, gmp, isl, kbd, kmod, less,
 libtool, Linux headers, m4, make, Meson, mpc, mpfr, Ninja, OpenRC, patch,
-Perl, pkgconf, procps, Python, texinfo, zstd, and library recipes replace the
-matching Buildroot packages, and the target uses merged `/usr`. BusyBox, Git, Lua, tar, and the C++ runtime still
+Perl, pkgconf, procps, Python, texinfo, util-linux, zstd, and library
+recipes replace the matching Buildroot packages, and the target uses merged
+`/usr`. BusyBox, Git, Lua, tar, and the C++ runtime still
 come from Buildroot. `xenz sync` can advance the configured repository
 checkouts along their upstream branches, and `xenz pkg --install` builds and
 installs recipes into a target root. Isolated build chroots, binary package

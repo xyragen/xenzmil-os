@@ -63,7 +63,8 @@ cp "$cache_dir/index.yml" "$db_index_dir/index.yml"
 "$repo_root/scripts/build-base-packages.sh"
 build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 
-rsync -a "$build_root/" "$target_dir/"
+rsync -a --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
+	"$build_root/" "$target_dir/"
 ln -sfn dash "$target_dir/usr/bin/sh"
 
 rm -f "$target_dir"/etc/init.d/S* "$target_dir"/etc/init.d/rcS \

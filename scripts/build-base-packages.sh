@@ -189,6 +189,7 @@ sys-apps/diffutils
 sys-apps/findutils
 sys-apps/which
 sys-apps/util-linux
+sys-apps/eudev
 sys-apps/e2fsprogs
 sys-apps/dosfstools
 sys-apps/iproute2

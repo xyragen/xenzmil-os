@@ -195,6 +195,8 @@ sys-apps/which
 sys-apps/util-linux
 sys-apps/shadow
 sys-apps/eudev
+net-misc/curl
+sys-boot/grub
 sys-apps/dbus
 sys-apps/e2fsprogs
 sys-apps/dosfstools

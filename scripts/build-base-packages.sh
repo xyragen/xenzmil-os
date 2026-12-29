@@ -198,6 +198,7 @@ sys-apps/dosfstools
 sys-apps/iproute2
 sys-apps/dhcpcd
 sys-apps/iputils
+sys-apps/ca-certificates
 sys-apps/openrc
 "
 

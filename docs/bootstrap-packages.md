@@ -13,7 +13,7 @@ The current checkout has recipes for:
 - `dev-lang/perl`, `dev-lang/python`
 - `dev-libs/libdisplay-info`, `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`
 - `dev-vcs/git`
-- `gui-libs/wayland`, `gui-libs/wayland-protocols`
+- `gui-libs/wayland`, `gui-libs/wayland-protocols`, `gui-libs/wlroots`
 - `media-libs/mesa`
 - `media-sound/alsa-lib`
 - `x11-libs/libxkbcommon`, `x11-libs/pixman`
@@ -105,7 +105,6 @@ keyboard, module, and sysctl boot services.
 These can follow the first bootable base; they are not required to get a shell
 and networking:
 
-- `gui-libs/wlroots`
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
 - `media-sound/pipewire` and `media-sound/wireplumber`
 - a desktop environment and its terminal, display manager, fonts, and themes

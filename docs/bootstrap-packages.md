@@ -14,6 +14,7 @@ The current checkout has recipes for:
 - `dev-libs/libevdev`, `dev-libs/libinput`, `dev-libs/libnl`
 - `dev-vcs/git`
 - `gui-libs/wayland`, `gui-libs/wayland-protocols`
+- `media-libs/mesa`
 - `media-sound/alsa-lib`
 - `x11-libs/libxkbcommon`, `x11-libs/pixman`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
@@ -104,7 +105,6 @@ keyboard, module, and sysctl boot services.
 These can follow the first bootable base; they are not required to get a shell
 and networking:
 
-- `media-libs/mesa`
 - `gui-libs/wlroots`
 - `x11-base/xorg-server` and `x11-libs` for X11 compatibility
 - `media-sound/pipewire` and `media-sound/wireplumber`

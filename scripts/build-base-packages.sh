@@ -168,6 +168,7 @@ sys-apps/procps
 sys-apps/gzip
 sys-apps/tar
 sys-apps/grep
+sys-apps/sed
 sys-apps/openrc
 "
 

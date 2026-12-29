@@ -15,12 +15,19 @@ Build the x86-64 ISO with:
 ```
 
 The build uses the pinned Buildroot 2026.11 commit and creates
-`xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and x86-64 UEFI
-boot entries. The image currently provides a live shell, `xenz`, package
-metadata, packagepatch, and the listed userland tools. `xenz sync` can advance
-the configured repository checkouts along their upstream branches, but Xenz
-package installation and upgrades, isolated build chroots, generations, a
-graphical desktop, and the custom OpenRC runtime are still being implemented.
+`xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and
+x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
+
+The image provides a live OpenRC system with a shell, `xenz`, package
+metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with the
+target x86-64 seed compiler. The Bash, coreutils, Dash, Perl, make, Meson,
+Ninja, pkgconf, Python, and library recipes replace the matching Buildroot
+packages, and the target uses merged `/usr`. BusyBox, Git, Lua, libyaml, tar,
+and the C++ runtime still come from Buildroot. `xenz sync` can advance the
+configured repository checkouts along their upstream branches, and `xenz pkg
+--install` builds and installs recipes into a target root. Isolated build
+chroots, binary package archives, generation based GRUB entries, a graphical
+desktop, and the remaining bootstrap recipes are still being implemented.
 
 See [the bootstrap package checklist](docs/bootstrap-packages.md) for the
 missing recipes needed for a first installed system and the intended build

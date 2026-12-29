@@ -1,0 +1,4 @@
+# getty settings for the local virtual consoles
+baud="38400"
+term_type="linux"
+agetty_options="-L"

@@ -27,7 +27,7 @@ need_command() {
 	fi
 }
 
-for command_name in git make gcc g++ patch bc perl python3 rsync cpio unzip file \
+for command_name in git make cmake gcc g++ patch bc perl python3 rsync cpio unzip file \
 	find sed awk tar gzip bzip2 xz lua getconf wget which diff cmp; do
 	need_command "$command_name"
 done
@@ -38,6 +38,11 @@ for sibling in xenz-util xenz-pkg-repo xenzmil-index pakpatch; do
 		exit 1
 	fi
 done
+
+cmake -S "$workspace_root/xenz-util" -B "$repo_root/build/xenz-util" \
+	-DBUILD_TESTING=OFF >/dev/null
+cmake --build "$repo_root/build/xenz-util" \
+	-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}" >/dev/null
 
 if [ ! -d "$buildroot_source/.git" ]; then
 	if [ -e "$buildroot_source" ]; then
@@ -87,7 +92,14 @@ make -C "$buildroot_source" O="$buildroot_output" BR2_EXTERNAL="$repo_root" \
 bootstrap_cc=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-gcc
 bootstrap_cxx=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-g++
 bootstrap_stamp=$buildroot_output/host/.xenz-glibc-bootstrap-compiler
-bootstrap_config_hash=$(sha256sum "$repo_root/configs/xenzmil_x86_64_defconfig" | awk '{print $1}')
+# Only toolchain settings affect the seed compiler built against the glibc
+# sysroot. Package and image options must not force a compiler rebuild.
+bootstrap_config_hash=$(sed -n \
+	-e '/^BR2_x86_64=/p' \
+	-e '/^BR2_TOOLCHAIN/p' \
+	-e '/^BR2_PACKAGE_HOST_LINUX_HEADERS/p' \
+	-e '/^BR2_INSTALL_LIBSTDCPP/p' \
+	"$repo_root/configs/xenzmil_x86_64_defconfig" | sha256sum | awk '{print $1}')
 bootstrap_signature=$buildroot_commit:$bootstrap_config_hash:glibc-host-compiler-v2
 old_bootstrap_signature=
 if [ -f "$bootstrap_stamp" ]; then

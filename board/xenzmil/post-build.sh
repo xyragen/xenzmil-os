@@ -19,12 +19,14 @@ package_repo=$workspace_root/xenz-pkg-repo
 index_repo=$workspace_root/xenzmil-index
 packagepatch_root=$workspace_root/pakpatch
 buildroot_host=$(CDPATH= cd -- "$target_dir/../host" && pwd -P)
+build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" 2>/dev/null && pwd -P || true)
 cache_dir=$target_dir/var/cache/xenz/pkgs
 db_index_dir=$target_dir/var/db/xenz/index
 bootstrap_host=$target_dir/usr/libexec/xenz/bootstrap/host
 
 for required_path in "$package_repo" "$index_repo/scripts/indexPackages.lua" \
-	"$packagepatch_root/bin/packagepatch" "$packagepatch_root/src"; do
+	"$packagepatch_root/bin/packagepatch" "$packagepatch_root/src" \
+	"$repo_root/scripts/build-base-packages.sh"; do
 	if [ ! -e "$required_path" ]; then
 		echo "xenzmil post-build: required path not found: $required_path" >&2
 		exit 1
@@ -57,3 +59,19 @@ done
 lua "$index_repo/scripts/indexPackages.lua" "$package_repo" \
 	"$cache_dir/index.yml" "$packagepatch_root"
 cp "$cache_dir/index.yml" "$db_index_dir/index.yml"
+
+"$repo_root/scripts/build-base-packages.sh"
+build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
+
+rsync -a "$build_root/" "$target_dir/"
+ln -sfn dash "$target_dir/usr/bin/sh"
+
+rm -f "$target_dir"/etc/init.d/S* "$target_dir"/etc/init.d/rcS \
+	"$target_dir"/etc/init.d/rcK
+# Keep an empty inittab because Buildroot's target-finalize hook edits it.
+: > "$target_dir/etc/inittab"
+
+if [ ! -e "$target_dir/usr/sbin/init" ]; then
+	echo "xenzmil post-build: OpenRC init link missing from target" >&2
+	exit 1
+fi

@@ -18,8 +18,9 @@ The current checkout has recipes for:
   `sys-libs/libxcrypt`, `sys-libs/ncurses`, `sys-libs/openssl`, `sys-libs/pam`,
   `sys-libs/readline`, `sys-libs/sqlite`, `sys-libs/xz`, and `sys-libs/zlib`.
 
-These are source recipes, not built packages. The live ISO currently does not
-contain Xenz `.tar.zst` package archives.
+These are source recipes, not binary packages. The live ISO builds these
+recipes directly into the live root filesystem with the x86-64 seed compiler;
+it currently does not contain Xenz `.tar.zst` package archives.
 
 ## Add first: compiler and build tools
 
@@ -96,8 +97,11 @@ compression settings.
   system can update its own package manager
 
 `sys-apps/openrc`, `sys-apps/dash`, and the core shell/library recipes already
-exist. The OpenRC recipe builds with `sys-devel/meson`; its service defaults and
-installed init links still need to be verified in a real target root.
+exist. The OpenRC recipe builds with `sys-devel/meson`, installs
+`/sbin/init -> openrc-init`, and starts getty services on `tty1` and `ttyS0`.
+The live ISO boots through OpenRC to a login prompt in QEMU. The keyboard
+mapping and procps `sysctl` services are not in the base set yet, so they
+report errors at boot.
 
 ## Add for the desktop-capable ISO
 
@@ -129,6 +133,9 @@ Use this dependency order for the first usable base:
 5. Build Xenz, sync the mainline index and recipes, then install and configure
    the base system on the manually mounted target root.
 
-The current Xenz command does not yet perform these package builds or installs.
-Do not use this list as a claim that a package recipe, dependency, or target
-system is already working; it is the inventory needed to complete that path.
+The current Xenz command builds and installs the existing recipes into a target
+root with a staged `DESTDIR`, and the live ISO uses that path for its base
+userland. The recipes listed above as missing, isolated build chroots, and a
+native target toolchain still need to be implemented. Do not use this list as
+a claim that a package recipe, dependency, or target system is already
+working; it is the inventory needed to complete that path.

@@ -1,0 +1,4 @@
+# serial console getty on ttyS0
+baud="115200"
+term_type="vt100"
+agetty_options="-L"

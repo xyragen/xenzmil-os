@@ -1,32 +1,60 @@
 # Live ISO build
 
-`scripts/build-iso.sh` checks the sibling repositories, clones the pinned
-Buildroot release into `buildroot-src`, applies the XenzmilOS external tree,
-and builds the ISO under `buildroot-output`. It copies the final image to
-`xenzmil-os-x86_64-mainline0.1.iso`. The image identifies itself as version `0.1` of
-the `mainline` rolling, unstable channel. The version labels this install-media
-snapshot; repository sync follows configured upstream branches for updates.
+`scripts/build-iso.sh` checks the sibling repositories, builds a host `xenz`
+under `build/xenz-util`, clones the pinned Buildroot release into
+`buildroot-src`, applies the XenzmilOS external tree, and builds the ISO under
+`buildroot-output`. It copies the final image to
+`xenzmil-os-x86_64-mainline0.1.iso`. The image identifies itself as version
+`0.1` of the `mainline` rolling, unstable channel. The version labels this
+install-media snapshot; repository sync follows configured upstream branches
+for updates.
 
 The external package builds `xenz` from the sibling `xenz-util` checkout. The
 rootfs post-build hook copies package recipes and patch overlays from
-`xenz-pkg-repo`, creates an index with `xenzmil-index`, and installs the
-packagepatch Lua tool from the sibling `pakpatch` checkout. Buildroot's GRUB
-ISO support emits BIOS and x86-64 UEFI boot records.
+`xenz-pkg-repo`, creates an index with `xenzmil-index`, installs the
+packagepatch Lua tool from the sibling `pakpatch` checkout, and installs the
+x86-64 seed compiler under `/usr/libexec/xenz/bootstrap/host`.
 
-The image carries a temporary x86-64 glibc cross compiler under
-`/usr/libexec/xenz/bootstrap/host`. Buildroot's host binutils and GCC programs
-are rebuilt against the ISO's glibc sysroot so they run on the x86-64 baseline
-instead of inheriting the build host's CPU requirement. A BIOS QEMU run using
-the generic `qemu64` CPU booted to a shell; the seed GCC and G++ each compiled
-and ran a test program there. The seed is temporary: the native installed
-toolchain is intended to come from the Xenz package recipes.
+The post-build hook runs `scripts/build-base-packages.sh`, which builds the
+base recipes from `xenz-pkg-repo` into `buildroot-output/xenz-root` and copies
+that tree into the target root. The build runs `xenz pkg --install` with the
+seed compiler from `buildroot-output/host/bin`, rebuilt against the ISO glibc
+sysroot. Provided markers under `var/db/xenz/provided` record the host build
+toolchain and bootstrap tools for dependency resolution. The base set supplies
+Bash, coreutils, Dash, Perl, make, Meson, Ninja, pkgconf, Python, OpenRC, and
+the sys-libs library recipes; Buildroot's Bash, coreutils, Dash, and Perl are
+disabled in the defconfig, and `BR2_ROOTFS_MERGED_USR` makes `/bin`, `/sbin`,
+and `/lib` links into `/usr`. The Python recipe carries a patch for OpenSSL 4.
+The build uses the real seed compiler binaries and a small target runner for
+target binaries that must run during cross builds, such as the Python build.
+The seed compiler rebuild key covers only the toolchain settings in the
+defconfig, so package and image changes do not rebuild the compiler. Installed packages have manifests under
+`var/db/xenz/installed`, so later builds skip recipes that are already in
+`xenz-root`; remove that directory to rebuild the base set.
 
-The current root filesystem is a Buildroot live environment. The package
-index and source recipes are present, but there are no prebuilt Xenz binary
-archives. Xenz package installation and isolated source builds are not yet
-implemented, so repository sync exists but the complete rolling package
-upgrade path and self-hosting installer are not ready yet.
+OpenRC starts through the `/sbin/init` link to `openrc-init` installed by the
+`sys-apps/openrc` recipe. The OpenRC overlay patch changes its agetty service
+to run BusyBox `getty` with the `getty` argument order. The rootfs overlay
+supplies `/etc/conf.d/agetty` and `/etc/conf.d/agetty.ttyS0`, and the OpenRC
+recipe installs getty services for `tty1` and `ttyS0` in the default runlevel.
+The post-build hook removes the BusyBox init scripts, empties the Buildroot
+inittab, and links `/usr/bin/sh` to the Dash recipe shell.
 
-Build prerequisites include the Buildroot host tools, GNU C and C++ compilers,
-Lua, Git, and the sibling `xenz-util`, `xenz-pkg-repo`, `xenzmil-index`, and
-`pakpatch` checkouts. Set `JOBS` to override the parallel build count.
+The GRUB live menu in `board/xenzmil/grub.cfg` has one generic entry that boots
+the ISO kernel and initramfs on the video console and the `ttyS0` serial
+console. The initramfs is the full root filesystem as an XZ-compressed CPIO; it needs
+about 3 GB of RAM in QEMU to unpack and boot. Buildroot's GRUB ISO support
+emits BIOS and x86-64 UEFI boot records.
+
+The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,
+Lua, libyaml, tar, the C++ runtime, and the seed toolchain runtime still come
+from Buildroot. The package index and source recipes are present, but there
+are no prebuilt Xenz binary archives. Xenz can build and install recipes into a
+target root, but isolated build chroots, the complete native toolchain recipe
+set, generation based kernel and GRUB integration, and the self-hosting
+installer are not ready yet.
+
+Build prerequisites include the Buildroot host tools, CMake, GNU C and C++
+compilers, Lua, Git, rsync, and the sibling `xenz-util`, `xenz-pkg-repo`,
+`xenzmil-index`, and `pakpatch` checkouts. Set `JOBS` to override the parallel
+build count.

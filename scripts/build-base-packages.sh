@@ -1,0 +1,179 @@
+#!/bin/sh
+# Copyright (C) 2026 Xyragen
+# Proprietary Software
+# All Rights Reserved.
+#
+# Use of this software is permitted only as authorized
+# under an applicable license agreement.
+#
+# Unauthorized copying, modification, or redistribution
+# of the source code is prohibited.
+
+set -eu
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+workspace_root=$(dirname -- "$repo_root")
+package_repo=$workspace_root/xenz-pkg-repo
+index_repo=$workspace_root/xenzmil-index
+packagepatch_root=$workspace_root/pakpatch
+buildroot_output=$repo_root/buildroot-output
+build_root=$buildroot_output/xenz-root
+xenz_bin=$repo_root/build/xenz-util/xenz
+# Use the real compiler binaries. Buildroot's wrapper rejects native /usr
+# paths that libtool adds during staged installs, such as -L/usr/lib.
+seed_cc=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-gcc.br_real
+seed_cxx=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-g++.br_real
+seed_ld=$buildroot_output/host/bin/x86_64-buildroot-linux-gnu-ld
+config_file=$buildroot_output/xenz-build.conf
+jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
+
+for required_path in "$xenz_bin" "$seed_cc" "$seed_cxx" "$seed_ld" \
+	"$index_repo/scripts/indexPackages.lua" "$packagepatch_root/bin/packagepatch"; do
+	if [ ! -e "$required_path" ]; then
+		echo "build-base-packages: required path not found: $required_path" >&2
+		exit 1
+	fi
+done
+
+mkdir -p "$build_root/var/db/xenz/pkgs" "$build_root/var/db/xenz/index" \
+	"$build_root/var/db/xenz/provided"
+
+for category in "$package_repo"/*; do
+	[ -d "$category" ] || continue
+	for package in "$category"/*; do
+		[ -d "$package" ] || continue
+		name=$(basename -- "$package")
+		category_name=$(basename -- "$category")
+		destination=$build_root/var/db/xenz/pkgs/$category_name/$name
+		rm -rf "$destination"
+		mkdir -p "$destination"
+		cp -a "$package"/. "$destination"/
+	done
+done
+
+lua "$index_repo/scripts/indexPackages.lua" "$package_repo" \
+	"$build_root/var/db/xenz/index/index.yml" "$packagepatch_root"
+
+cat > "$config_file" <<EOF
+[system]
+init = "openrc"
+init_sh = "/bin/dash"
+user_sh = "/bin/bash"
+initramfs = "dracut"
+
+[toolchain]
+cc = "$seed_cc"
+cxx = "$seed_cxx"
+linker = "$seed_ld"
+cflags = "-march=x86-64 -mtune=generic -I$build_root/usr/include"
+cxxflags = "-march=x86-64 -mtune=generic -I$build_root/usr/include"
+ldflags = "-L$build_root/usr/lib -Wl,-rpath-link,$build_root/usr/lib"
+lto = false
+jobs = $jobs
+
+[flags]
+global = ["-systemd"]
+EOF
+
+provided_packages="
+dev-vcs/git
+dev-lang/perl
+dev-lang/python
+sys-devel/autoconf
+sys-devel/automake
+sys-devel/binutils
+sys-devel/bison
+sys-devel/flex
+sys-devel/gcc
+sys-devel/gettext
+sys-devel/gperf
+sys-devel/libtool
+sys-devel/m4
+sys-devel/meson
+sys-devel/ninja
+sys-devel/patch
+sys-devel/pkgconf
+sys-devel/texinfo
+sys-libs/glibc
+sys-libs/libstdc++
+"
+
+for package_id in $provided_packages; do
+	category=${package_id%%/*}
+	name=${package_id#*/}
+	if [ ! -f "$build_root/var/db/xenz/installed/$category/$name" ]; then
+		mkdir -p "$build_root/var/db/xenz/provided/$category"
+		printf 'provided by the ISO build toolchain\n' \
+			> "$build_root/var/db/xenz/provided/$category/$name"
+	fi
+done
+
+target_sysroot=$buildroot_output/host/x86_64-buildroot-linux-gnu/sysroot
+target_loader=$target_sysroot/lib/ld-linux-x86-64.so.2
+target_run=$buildroot_output/xenz-target-run
+cat > "$target_run" <<EOF
+#!/bin/sh
+library_path=\${LD_LIBRARY_PATH:+\$LD_LIBRARY_PATH:}$build_root/usr/lib:$target_sysroot/lib:$target_sysroot/usr/lib
+if [ "\${1:-}" = --argv0 ]; then
+	argv0=\${2:-}
+	shift 2
+else
+	argv0=\${1:-}
+fi
+if [ \$# -eq 0 ]; then
+	echo "usage: xenz-target-run [--argv0 NAME] PROGRAM [ARGS...]" >&2
+	exit 2
+fi
+exec "$target_loader" --argv0 "\$argv0" --library-path "\$library_path" "\$@"
+EOF
+chmod +x "$target_run"
+
+export XENZ_CONFIG=$config_file
+export XENZ_TARGET_RUN=$target_run
+export PKG_CONFIG_PATH=$build_root/usr/lib/pkgconfig:$build_root/usr/share/pkgconfig
+export PKG_CONFIG_LIBDIR=$PKG_CONFIG_PATH
+export PKG_CONFIG_SYSROOT_DIR=$build_root
+export LD_LIBRARY_PATH=$build_root/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PATH=$packagepatch_root/bin:$PATH
+
+base_packages="
+sys-libs/zlib
+sys-libs/bzip2
+sys-libs/xz
+sys-libs/expat
+sys-libs/ncurses
+sys-libs/readline
+sys-libs/libffi
+sys-libs/libuuid
+sys-libs/libcap
+sys-libs/gdbm
+sys-libs/sqlite
+sys-libs/attr
+sys-libs/acl
+sys-libs/libxcrypt
+sys-libs/openssl
+sys-libs/pam
+sys-devel/make
+sys-apps/dash
+sys-apps/bash
+sys-apps/coreutils
+sys-apps/openrc
+"
+
+for package_id in $base_packages; do
+	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
+done
+
+tool_packages="
+sys-devel/meson
+sys-devel/ninja
+sys-devel/pkgconf
+dev-lang/python
+dev-lang/perl
+"
+
+for package_id in $tool_packages; do
+	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
+done
+
+echo "Base system packages installed into $build_root"

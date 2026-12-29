@@ -14,7 +14,8 @@ The current checkout has recipes for:
 - `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/diffutils`,
   `sys-apps/dosfstools`, `sys-apps/e2fsprogs`, `sys-apps/file`,
   `sys-apps/findutils`, `sys-apps/gawk`, `sys-apps/grep`, `sys-apps/gzip`,
-  `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
+  `sys-apps/iproute2`, `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`,
+  `sys-apps/openrc`,
   `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`, `sys-apps/util-linux`,
   `sys-apps/which`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,
@@ -91,8 +92,8 @@ compression settings.
 - `sys-boot/grub` with both `i386-pc` and `x86_64-efi` platform files
 - `sys-apps/shadow` for accounts and password tools
 - `sys-apps/eudev` for device discovery
-- `sys-apps/dhcpcd`, `sys-apps/iproute2`, `sys-apps/iputils`, and
-  `sys-apps/wpa_supplicant` for wired and wireless networking
+- `sys-apps/dhcpcd`, `sys-apps/iputils`, and `sys-apps/wpa_supplicant` for
+  wired and wireless networking
 - `sys-apps/ca-certificates` for verified HTTPS repository access
 - `sys-apps/xenz`, built from the sibling `xenz-util` source, so an installed
   system can update its own package manager

@@ -76,7 +76,6 @@ global = ["-systemd"]
 EOF
 
 provided_packages="
-dev-vcs/git
 dev-lang/perl
 dev-lang/python
 sys-devel/autoconf
@@ -196,6 +195,7 @@ sys-apps/util-linux
 sys-apps/shadow
 sys-apps/eudev
 net-misc/curl
+dev-vcs/git
 sys-boot/grub
 sys-apps/dbus
 sys-apps/e2fsprogs

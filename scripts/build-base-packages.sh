@@ -214,6 +214,7 @@ gui-libs/wayland
 x11-libs/pixman
 x11-libs/libxkbcommon
 dev-libs/libevdev
+dev-libs/libinput
 sys-libs/libdrm
 media-sound/alsa-lib
 "

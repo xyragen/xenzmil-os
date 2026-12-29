@@ -12,11 +12,12 @@ The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
-  `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`, `sys-apps/dosfstools`, `sys-apps/e2fsprogs`,
+  `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
+  `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,
   `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
   `sys-apps/grep`,
   `sys-apps/gzip`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
-  `sys-apps/kmod`,   `sys-apps/less`, `sys-apps/openrc`,
+  `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
   `sys-apps/procps`, `sys-apps/sed`, `sys-apps/shadow`, `sys-apps/tar`,
   `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/zstd`
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,
@@ -87,7 +88,6 @@ compression settings.
   drivers enabled; kernel modules must install under `/usr/lib/modules/<release>`
 - `sys-kernel/linux-firmware` for common physical hardware
 - `sys-apps/kmod` for kernel module loading
-- `sys-apps/dracut` for initramfs generation
 - `sys-boot/grub` with both `i386-pc` and `x86_64-efi` platform files
 - `sys-apps/wpa_supplicant` for wireless networking
 - `sys-apps/xenz`, built from the sibling `xenz-util` source, so an installed

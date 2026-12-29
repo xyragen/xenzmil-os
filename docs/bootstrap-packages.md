@@ -11,6 +11,7 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
+- `dev-vcs/git`
 - `sys-apps/bash`, `sys-apps/ca-certificates`, `sys-apps/coreutils`,
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,
@@ -71,12 +72,11 @@ for the two `*-bootstrap` recipes. The final recipes must use the compiler
 from the target build root. The Xenz package builder still needs to provide
 the stage ordering and isolated sysroot handling before this sequence can run.
 
-## Add next: base commands and archive support
+## Base commands and archive support
 
-- `sys-apps/git` for `xenz sync` and source checkout
-
+The `dev-vcs/git` recipe is present for `xenz sync` and source checkout.
 The `sys-apps/tar`, `gzip`, `findutils`, `grep`, `sed`, `diffutils`, and
-`which` recipes are already present. `sys-apps/tar` can use `sys-apps/zstd`
+`which` recipes are also present. `sys-apps/tar` can use `sys-apps/zstd`
 for zstd archives.
 
 Declare `zstd` as both a runtime dependency of Xenz and an archive tool. Keep

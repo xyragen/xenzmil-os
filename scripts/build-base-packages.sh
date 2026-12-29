@@ -166,6 +166,7 @@ sys-apps/kbd
 sys-apps/kmod
 sys-apps/procps
 sys-apps/gzip
+sys-apps/tar
 sys-apps/openrc
 "
 

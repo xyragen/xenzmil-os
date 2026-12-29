@@ -11,10 +11,13 @@ Xenzmil system. It does not include a desktop. Add each recipe under
 The current checkout has recipes for:
 
 - `dev-lang/perl`, `dev-lang/python`
-- `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/file`,
+- `sys-apps/bash`, `sys-apps/coreutils`, `sys-apps/dash`, `sys-apps/diffutils`,
+  `sys-apps/file`, `sys-apps/findutils`, `sys-apps/grep`, `sys-apps/gzip`,
   `sys-apps/kbd`, `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
-  `sys-apps/procps`, `sys-apps/zstd`
-- `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`, `sys-devel/pkgconf`
+  `sys-apps/procps`, `sys-apps/sed`, `sys-apps/tar`, `sys-apps/which`,
+  `sys-apps/zstd`
+- `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`, `sys-devel/ninja`,
+  `sys-devel/pkgconf`
 - `sys-libs/acl`, `sys-libs/attr`, `sys-libs/bzip2`, `sys-libs/expat`,
   `sys-libs/gdbm`, `sys-libs/libcap`, `sys-libs/libffi`, `sys-libs/libuuid`,
   `sys-libs/libxcrypt`, `sys-libs/libyaml`, `sys-libs/ncurses`,
@@ -37,7 +40,7 @@ These are required before Xenz can compile the rest of the base system:
 - `sys-devel/llvm` with Clang and LLD enabled, for the alternate compiler the
   live development environment is meant to carry
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/libtool`,
-  `sys-devel/m4`, `sys-devel/bison`, `sys-devel/flex`, `sys-devel/texinfo`,
+  `sys-devel/bison`, `sys-devel/flex`, `sys-devel/texinfo`,
   `sys-devel/gettext`, `sys-devel/patch`, and `sys-apps/gawk`
 - `sys-libs/gmp`, `sys-libs/mpfr`, `sys-libs/mpc`, and `sys-libs/isl` for GCC
 
@@ -70,10 +73,10 @@ the stage ordering and isolated sysroot handling before this sequence can run.
 ## Add next: base commands and archive support
 
 - `sys-apps/git` for `xenz sync` and source checkout
-- `sys-apps/tar` and `sys-apps/gzip` for source extraction and archives
-- `sys-apps/findutils`, `sys-apps/grep`, `sys-apps/sed`, `sys-apps/diffutils`,
-  and `sys-apps/which`
-- `sys-apps/tar` can use `sys-apps/zstd` for zstd archives
+
+The `sys-apps/tar`, `gzip`, `findutils`, `grep`, `sed`, `diffutils`, and
+`which` recipes are already present. `sys-apps/tar` can use `sys-apps/zstd`
+for zstd archives.
 
 Declare `zstd` as both a runtime dependency of Xenz and an archive tool. Keep
 the live ISO package cache format and Xenz archive reader on the same zstd

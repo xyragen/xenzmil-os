@@ -217,6 +217,7 @@ dev-libs/libevdev
 dev-libs/libinput
 sys-libs/libdrm
 media-sound/alsa-lib
+media-libs/mesa
 "
 
 tool_packages="

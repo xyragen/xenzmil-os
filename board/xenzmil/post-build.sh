@@ -175,6 +175,20 @@ if [ -x /usr/bin/help2man ]; then
 	sed -i 's/^use Locale::gettext qw(gettext);/BEGIN { eval { require Locale::gettext; 1 } or do { package Locale::gettext; sub domain { bless {}, shift } sub get { return $_[1]; } } }/' \
 		"$target_dir/usr/bin/help2man"
 fi
+if [ -x /usr/bin/rsync ]; then
+	install -m 0755 /usr/bin/rsync "$target_dir/usr/bin/rsync"
+	for library in /usr/lib64/libxxhash.so.0 /usr/lib/libxxhash.so.0; do
+		if [ -e "$library" ]; then
+			cp -aL "$library" "$target_dir/usr/lib/"
+			break
+		fi
+	done
+	rsync_library=$(ldd /usr/bin/rsync | awk '/libxxhash/ {print $3; exit}')
+	if [ -n "$rsync_library" ] && [ -e "$rsync_library" ]; then
+		cp -aL "$rsync_library" "$target_dir/usr/lib/libxxhash.so.0"
+	fi
+	ldconfig -r "$target_dir" 2>/dev/null || true
+fi
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.
 if [ -d "$target_dir/usr/lib64" ] && [ ! -L "$target_dir/usr/lib64" ]; then

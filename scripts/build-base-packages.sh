@@ -50,6 +50,10 @@ rm -f "$build_root/usr/include/lua.h" "$build_root/usr/include/luaconf.h" \
 	"$build_root/var/db/xenz/installed/dev-lang/lua" \
 	"$build_root/var/db/xenz/build-env/dev-lang/lua"
 
+# Reinstall libdrm after enabling Intel and VMware DRM support.
+rm -f "$build_root/var/db/xenz/installed/sys-libs/libdrm" \
+	"$build_root/var/db/xenz/build-env/sys-libs/libdrm"
+
 # Reinstall libxkbcommon after its xkbregistry option change.
 rm -f "$build_root/var/db/xenz/installed/x11-libs/libxkbcommon" \
 	"$build_root/var/db/xenz/build-env/x11-libs/libxkbcommon"
@@ -327,6 +331,13 @@ x11-libs/libpciaccess
 x11-libs/pixman
 x11-apps/xkbcomp
 x11-drivers/xf86-input-libinput
+x11-drivers/xf86-video-intel
+x11-drivers/xf86-video-amdgpu
+x11-drivers/xf86-video-nouveau
+x11-drivers/xf86-video-vmware
+x11-drivers/xf86-video-vesa
+x11-drivers/xf86-video-fbdev
+x11-drivers/xf86-video-vbox
 x11-base/xorg-server
 gui-apps/waybar
 gui-apps/wofi

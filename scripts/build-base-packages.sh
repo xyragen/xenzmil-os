@@ -244,6 +244,16 @@ dev-lang/perl
 "
 
 extra_packages="
+sys-apps/sudo
+sys-apps/psmisc
+sys-apps/rsync
+sys-apps/bash-completion
+sys-apps/usbutils
+net-misc/inetutils
+net-misc/wget
+app-admin/logrotate
+app-admin/sysklogd
+sys-process/cronie
 sys-apps/pciutils
 sys-apps/lm-sensors
 sys-libs/expat

@@ -239,6 +239,12 @@ ln -sfn usr/lib "$target/lib"
 ln -sfn lib "$target/lib64"
 ln -sfn lib "$target/usr/lib64"
 bootstrap_sysroot=$target/usr/libexec/xenz/bootstrap/host/x86_64-buildroot-linux-gnu/sysroot
+if [ -f "$bootstrap_sysroot/usr/bin/ldd" ]; then
+	install -Dm755 "$bootstrap_sysroot/usr/bin/ldd" "$target/usr/bin/ldd"
+fi
+if [ -f "$bootstrap_sysroot/sbin/ldconfig" ]; then
+	install -Dm755 "$bootstrap_sysroot/sbin/ldconfig" "$target/usr/sbin/ldconfig"
+fi
 if [ -d "$bootstrap_sysroot/usr/include" ]; then
 	mkdir -p "$target/usr/include"
 	cp -a "$bootstrap_sysroot/usr/include/." "$target/usr/include/"

@@ -167,6 +167,13 @@ for compiler in g++ c++; do
 	ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-g++.br_real" \
 		"$target_dir/usr/bin/$compiler"
 done
+seed_sysroot=$target_dir/usr/libexec/xenz/bootstrap/host/x86_64-buildroot-linux-gnu/sysroot
+if [ -f "$seed_sysroot/usr/bin/ldd" ]; then
+	install -Dm755 "$seed_sysroot/usr/bin/ldd" "$target_dir/usr/bin/ldd"
+fi
+if [ -f "$seed_sysroot/sbin/ldconfig" ]; then
+	install -Dm755 "$seed_sysroot/sbin/ldconfig" "$target_dir/usr/sbin/ldconfig"
+fi
 if [ -x /usr/bin/gperf ]; then
 	install -m 0755 /usr/bin/gperf "$target_dir/usr/bin/gperf"
 fi

@@ -44,6 +44,10 @@ rm -f "$build_root/usr/bin/xenz" \
 	"$build_root/var/db/xenz/installed/sys-apps/xenz" \
 	"$build_root/var/db/xenz/build-env/sys-apps/xenz"
 
+# Reinstall libxkbcommon after its xkbregistry option change.
+rm -f "$build_root/var/db/xenz/installed/x11-libs/libxkbcommon" \
+	"$build_root/var/db/xenz/build-env/x11-libs/libxkbcommon"
+
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	for package in "$category"/*; do

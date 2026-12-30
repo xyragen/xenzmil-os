@@ -283,6 +283,8 @@ media-libs/gdk-pixbuf
 media-libs/harfbuzz
 media-libs/libpng
 dev-libs/libelf
+dev-libs/spirv-headers
+dev-libs/spirv-tools
 dev-libs/spirv-llvm-translator
 media-libs/mesa
 media-libs/pango

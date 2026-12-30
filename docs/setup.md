@@ -128,9 +128,20 @@ partition mounted at `/boot/efi`.
 
 ## 7. Persist changes
 
-The live root uses a tmpfs overlay over the read-only squashfs image. Files
-written to `/` exist only until reboot. To keep work, copy it to a mounted
-disk or to a remote host before you shut down.
+The live root uses a tmpfs overlay over the read-only squashfs image by
+default. Files written to `/` then exist only until reboot. To keep files
+across reboots, attach a disk and make an ext4 partition or filesystem with
+the label `xenzmil-persist`:
+
+```sh
+mkfs.ext4 -L xenzmil-persist /dev/vdb
+```
+
+The live boot finds that label and uses it as the writable overlay for `/`.
+The next boot with the same disk keeps files from the previous session. If no
+`xenzmil-persist` filesystem exists, the live boot falls back to a RAM overlay
+and changes are lost on reboot. Run `sync` before you reboot so disk data is
+flushed.
 
 ## Notes
 

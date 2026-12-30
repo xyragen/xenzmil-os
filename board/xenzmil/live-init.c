@@ -18,6 +18,7 @@
 
 #define _GNU_SOURCE
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/loop.h>
@@ -146,6 +147,65 @@ static int find_media(void)
 	return -1;
 }
 
+static int ext4_label(const char *device, char *label, size_t label_size)
+{
+	unsigned char superblock[1024];
+	int fd;
+	size_t index;
+
+	fd = open(device, O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return -1;
+	if (pread(fd, superblock, sizeof(superblock), 1024) !=
+	    (ssize_t)sizeof(superblock)) {
+		close(fd);
+		return -1;
+	}
+	close(fd);
+	if (superblock[56] != 0x53 || superblock[57] != 0xef)
+		return -1;
+	for (index = 0; index < 16 && index + 1 < label_size; index++) {
+		if (superblock[120 + index] == '\0')
+			break;
+		label[index] = (char)superblock[120 + index];
+	}
+	label[index] = '\0';
+	return 0;
+}
+
+static int find_persist_device(char *device, size_t device_size)
+{
+	DIR *directory;
+	struct dirent *entry;
+
+	directory = opendir("/dev");
+	if (directory == NULL)
+		return -1;
+	while ((entry = readdir(directory)) != NULL) {
+		char path[256];
+		char label[64];
+		struct stat status;
+
+		if (strncmp(entry->d_name, "loop", 4) == 0 ||
+		    strncmp(entry->d_name, "ram", 3) == 0 ||
+		    strncmp(entry->d_name, "sr", 2) == 0 ||
+		    strncmp(entry->d_name, "nbd", 3) == 0)
+			continue;
+		snprintf(path, sizeof(path), "/dev/%s", entry->d_name);
+		if (stat(path, &status) != 0 || !S_ISBLK(status.st_mode))
+			continue;
+		label[0] = '\0';
+		if (ext4_label(path, label, sizeof(label)) != 0 ||
+		    strcmp(label, "xenzmil-persist") != 0)
+			continue;
+		snprintf(device, device_size, "%s", path);
+		closedir(directory);
+		return 0;
+	}
+	closedir(directory);
+	return -1;
+}
+
 static void enter_root(const char *new_root)
 {
 	static const char *const directories[] = { "/dev", "/proc", "/sys", NULL };
@@ -218,8 +278,26 @@ int main(void)
 		goto failed;
 	if (mount_one(loop_device, "/lower", "squashfs", MS_RDONLY, "") != 0)
 		goto failed;
-	if (mount_one("tmpfs", "/overlay", "tmpfs", 0, "mode=0755") != 0)
-		goto failed;
+	{
+		char persist_device[64];
+		int persisted = 0;
+
+		if (find_persist_device(persist_device,
+					sizeof(persist_device)) == 0) {
+			if (mount_one(persist_device, "/overlay", "ext4", 0,
+				      "") == 0) {
+				msg("using persistent overlay on %s",
+				    persist_device);
+				persisted = 1;
+			} else {
+				msg("persistent overlay mount failed; using tmpfs");
+			}
+		}
+		if (!persisted &&
+		    mount_one("tmpfs", "/overlay", "tmpfs", 0,
+			      "mode=0755") != 0)
+			goto failed;
+	}
 	if (mkdir("/overlay/upper", 0755) != 0 && errno != EEXIST)
 		goto failed;
 	if (mkdir("/overlay/work", 0755) != 0 && errno != EEXIST)

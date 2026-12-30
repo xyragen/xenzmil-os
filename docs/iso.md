@@ -71,6 +71,9 @@ The ISO uses an Arch-style live layout:
 - `/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` for BIOS boot
 - `/EFI/BOOT/BOOTx64.EFI` and `/EFI/BOOT/grub.cfg` for x86-64 UEFI boot
 - `/x86_64/airootfs.sfs` for the live root squashfs (zstd, extreme)
+
+An ext4 filesystem labeled `xenzmil-persist` on an attached disk is used as
+the writable overlay, so live changes survive a reboot.
 - `/docs/README.md`, `/docs/setup.md`, and `/docs/quick-install.md`
 
 The post-build hook keeps the full `/usr/lib/firmware` tree in the target

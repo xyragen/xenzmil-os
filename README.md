@@ -25,6 +25,9 @@ The root filesystem is stored as a compressed squashfs image at
 the setup guide, and the quick install guide. A small static initramfs
 (`board/xenzmil/live-init.c`) mounts the image read-only through a loop
 device, layers a tmpfs overlay over it, and starts OpenRC in the merged root.
+If a block device carries an ext4 filesystem labeled `xenzmil-persist`, the
+live boot uses it for the writable overlay instead of tmpfs, so files survive
+a reboot.
 OpenRC runs `udev` in `sysinit` and `dhcpcd` in `default` so devices and
 network come up automatically. This keeps the GRUB initrd small.
 

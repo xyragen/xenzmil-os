@@ -44,6 +44,12 @@ rm -f "$build_root/usr/bin/xenz" \
 	"$build_root/var/db/xenz/installed/sys-apps/xenz" \
 	"$build_root/var/db/xenz/build-env/sys-apps/xenz"
 
+# Reinstall Lua 5.4 after moving its headers into /usr/include/lua5.4.
+rm -f "$build_root/usr/include/lua.h" "$build_root/usr/include/luaconf.h" \
+	"$build_root/usr/include/lualib.h" "$build_root/usr/include/lauxlib.h" \
+	"$build_root/var/db/xenz/installed/dev-lang/lua" \
+	"$build_root/var/db/xenz/build-env/dev-lang/lua"
+
 # Reinstall libxkbcommon after its xkbregistry option change.
 rm -f "$build_root/var/db/xenz/installed/x11-libs/libxkbcommon" \
 	"$build_root/var/db/xenz/build-env/x11-libs/libxkbcommon"

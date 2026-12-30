@@ -43,10 +43,15 @@ dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`),
 parted, and popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant,
 and libnl. Init and boot use OpenRC with active `udev` and `dhcpcd` services,
 shadow, PAM, eudev, kbd, kmod, dracut, GRUB, the Linux kernel, and Linux
-headers. The live root also carries the full Linux firmware tree and the
-Wayland and X11 desktop stack: Wayland, wlroots, Sway, Foot, swaybg, Mesa,
-PipeWire, WirePlumber, the font stack, Xorg server, X11 libraries, and the
-input driver. LLVM is built for Mesa during the image build, then left out of
+headers. The live root also carries the full Linux firmware tree, a broader kernel
+configuration (storage, USB, DRM graphics, HDA/USB audio, Ethernet, Wi-Fi, and
+Bluetooth drivers), and the Wayland and X11 desktop stack: Wayland, wlroots,
+Sway, Hyprland, Foot, swaybg, Mesa, PipeWire, WirePlumber, the font stack,
+Xorg server, X11 libraries, and the input driver. Sway ricing tools (Waybar,
+wofi, grim, slurp, wl-clipboard, mako, swaylock, swayidle, wlogout,
+brightnessctl, playerctl) and Hyprland companions (hyprlock, hypridle,
+hyprpicker) are included. Hardware tools include pciutils and lm-sensors.
+LLVM is built for Mesa during the image build, then left out of
 the live root because its tools and static libraries are large. The ISO is
 about 1.3 GiB. `xenz sync` can advance the configured repository checkouts
 along their upstream branches, and `xenz pkg --install` builds and installs

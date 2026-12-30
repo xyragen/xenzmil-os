@@ -134,12 +134,18 @@ keyboard, module, and sysctl boot services.
 ## Desktop-capable ISO
 
 The live ISO includes the Wayland and X11 desktop stack: `gui-wm/sway`,
-`gui-terminals/foot`, `gui-apps/swaybg`, `gui-libs/wayland`, `gui-libs/wlroots`,
-`media-libs/mesa`, `media-sound/pipewire`, `media-sound/wireplumber`,
-`media-fonts/jetbrains-mono`, `x11-base/xorg-server`, the X11 libraries, and
-`x11-drivers/xf86-input-libinput`. Remaining work: split graphics drivers into
-explicit `drivers/mesa`, `drivers/wayland-nvidia`, and `drivers/x11-nvidia`
-packages as the specs require.
+`gui-wm/hyprland`, `gui-terminals/foot`, `gui-apps/swaybg`, `gui-libs/wayland`,
+`gui-libs/wlroots`, `media-libs/mesa`, `media-sound/pipewire`,
+`media-sound/wireplumber`, `media-fonts/jetbrains-mono`, `x11-base/xorg-server`,
+the X11 libraries, and `x11-drivers/xf86-input-libinput`. The Sway ricing set
+includes `gui-apps/waybar`, `wofi`, `grim`, `slurp`, `wl-clipboard`, `mako`,
+`swaylock`, `swayidle`, `wlogout`, `sys-power/brightnessctl`, and
+`media-sound/playerctl`. Hyprland companions are `gui-apps/hyprlock`,
+`hypridle`, and `hyprpicker`. Hardware tools `sys-apps/pciutils` and
+`sys-apps/lm-sensors` are included. The Linux kernel enables storage, USB,
+DRM graphics, sound, Ethernet, Wi-Fi, and Bluetooth drivers. Remaining work:
+split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,
+and `drivers/x11-nvidia` packages as the specs require.
 
 ## Build order
 

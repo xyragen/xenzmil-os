@@ -74,9 +74,13 @@ stops when a checkout has local changes.
 The live image has a shell, coreutils, `nano`, Git, networking, and the
 compiler tools to run `xenz pkg --install`. For disk work it includes `sgdisk`,
 `gdisk`, `cgdisk`, `parted`, `cfdisk`, `fdisk`, `mkfs.ext4`, and `mkfs.vfat`.
-It includes the full Linux firmware tree and a desktop stack: Sway, Foot,
-swaybg, Wayland, wlroots, Mesa, PipeWire, WirePlumber, fonts, Xorg server, and
-the X11 libraries. It does not include LLVM binaries; LLVM is in the recipe
+It includes the full Linux firmware tree and a desktop stack: Sway, Hyprland,
+Foot, swaybg, Wayland, wlroots, Mesa, PipeWire, WirePlumber, fonts, Xorg server,
+and the X11 libraries. Sway ricing tools are included: Waybar, wofi, grim,
+slurp, wl-clipboard, mako, swaylock, swayidle, wlogout, brightnessctl, and
+playerctl. Hyprland tuning tools hyprlock, hypridle, and hyprpicker are also
+included, along with pciutils (`lspci` / `setpci`) and lm-sensors. It does not
+include LLVM binaries; LLVM is in the recipe
 index and `xenz` can build it when a package needs it. The live configuration
 points the compiler settings at the seed compiler under
 `/usr/libexec/xenz/bootstrap/host/bin`, so a package build works without

@@ -222,6 +222,8 @@ dev-lang/perl
 "
 
 extra_packages="
+sys-apps/pciutils
+sys-apps/lm-sensors
 sys-libs/expat
 sys-libs/gmp
 sys-libs/mpfr
@@ -290,6 +292,21 @@ x11-libs/pixman
 x11-apps/xkbcomp
 x11-drivers/xf86-input-libinput
 x11-base/xorg-server
+gui-apps/waybar
+gui-apps/wofi
+gui-apps/grim
+gui-apps/slurp
+gui-apps/wl-clipboard
+gui-apps/mako
+gui-apps/swaylock
+gui-apps/swayidle
+gui-apps/wlogout
+sys-power/brightnessctl
+media-sound/playerctl
+gui-wm/hyprland
+gui-apps/hyprlock
+gui-apps/hypridle
+gui-apps/hyprpicker
 "
 
 for package_id in $tool_packages; do

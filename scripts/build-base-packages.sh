@@ -66,6 +66,10 @@ rm -f "$build_root/var/db/xenz/installed/dev-libs/glibmm" \
 rm -f "$build_root/var/db/xenz/installed/dev-libs/spdlog" \
 	"$build_root/var/db/xenz/build-env/dev-libs/spdlog"
 
+# Reinstall Mesa after adding Intel, AMD, VMware and QEMU graphics drivers.
+rm -f "$build_root/var/db/xenz/installed/media-libs/mesa" \
+	"$build_root/var/db/xenz/build-env/media-libs/mesa"
+
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	for package in "$category"/*; do
@@ -282,6 +286,7 @@ media-libs/fribidi
 media-libs/gdk-pixbuf
 media-libs/harfbuzz
 media-libs/libpng
+dev-libs/libelf
 media-libs/mesa
 media-libs/pango
 media-sound/alsa-lib

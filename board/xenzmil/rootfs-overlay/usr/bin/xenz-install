@@ -413,10 +413,9 @@ fi
 if [ -x /usr/bin/rsync ]; then
 	cp -a /usr/bin/rsync "$target/usr/bin/rsync"
 fi
-for library in /usr/lib/libxxhash.so.0 /usr/lib64/libxxhash.so.0; do
+for library in /usr/lib/libxxhash.so.0 /usr/lib/libcrypto.so.3; do
 	if [ -e "$library" ]; then
 		cp -a "$library" "$target/usr/lib/"
-		break
 	fi
 done
 if [ -x /usr/bin/getconf ]; then

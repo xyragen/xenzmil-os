@@ -177,16 +177,12 @@ if [ -x /usr/bin/help2man ]; then
 fi
 if [ -x /usr/bin/rsync ]; then
 	install -m 0755 /usr/bin/rsync "$target_dir/usr/bin/rsync"
-	for library in /usr/lib64/libxxhash.so.0 /usr/lib/libxxhash.so.0; do
-		if [ -e "$library" ]; then
-			cp -aL "$library" "$target_dir/usr/lib/"
-			break
+	for library in libxxhash.so.0 libcrypto.so.3; do
+		rsync_library=$(ldd /usr/bin/rsync | awk -v name="$library" '$1 == name {print $3; exit}')
+		if [ -n "$rsync_library" ] && [ -e "$rsync_library" ]; then
+			cp -aL "$rsync_library" "$target_dir/usr/lib/$library"
 		fi
 	done
-	rsync_library=$(ldd /usr/bin/rsync | awk '/libxxhash/ {print $3; exit}')
-	if [ -n "$rsync_library" ] && [ -e "$rsync_library" ]; then
-		cp -aL "$rsync_library" "$target_dir/usr/lib/libxxhash.so.0"
-	fi
 	ldconfig -r "$target_dir" 2>/dev/null || true
 fi
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be

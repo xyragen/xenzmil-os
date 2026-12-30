@@ -21,8 +21,11 @@ that tree into the target root. The build runs `xenz pkg --install` with the
 seed compiler from `buildroot-output/host/bin`, rebuilt against the ISO glibc
 sysroot. Provided markers under `var/db/xenz/provided` record the host build
 toolchain and bootstrap tools for dependency resolution. The base set supplies
-Bash, coreutils, Dash, file, kbd, kmod, less, Perl, make, Meson, Ninja,
-OpenRC, pkgconf, procps, Python, zstd, and the sys-libs library recipes;
+only the packages needed to install the OS: Bash, coreutils, Dash, file, kbd,
+kmod, less, nano, Git, networking tools, disk tools (util-linux, e2fsprogs,
+dosfstools, gptfdisk, parted), the seed-compiler build tools (Perl, Python,
+make, Meson, Ninja, OpenRC, pkgconf, procps, zstd), and the sys-libs library
+recipes they need;
 Buildroot's Bash, coreutils, Dash, and Perl are disabled in the defconfig, and
 `BR2_ROOTFS_MERGED_USR` makes `/bin`, `/sbin`, and `/lib` links into `/usr`. The Python recipe carries a patch for OpenSSL 4.
 The build uses the real seed compiler binaries and a small target runner for

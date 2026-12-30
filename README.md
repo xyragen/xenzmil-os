@@ -22,33 +22,20 @@ The root filesystem is stored as a compressed squashfs image at
 mounts the image read-only through a loop device, layers a tmpfs overlay over
 it, and starts OpenRC in the merged root. This keeps the GRUB initrd small.
 
-The image provides a live OpenRC system with a shell, `xenz`, package
-metadata, packagepatch, and a base userland built from `xenz-pkg-repo` with
-the target x86-64 seed compiler. The ALSA library, autoconf,
-automake, Bash, bison, ca-certificates, cmake, coreutils, curl, Dash, dbus,
-dhcpcd, dosfstools, dracut, e2fsprogs, eudev, file, flex, gawk, gettext, Git,
-elogind, GLib, gmp, gptfdisk, GRUB, hwdata, iproute2, iputils, isl, kbd, kmod, less,
-libdisplay-info, libdrm, libevdev, libinput, libnl,
-libtool, libX11, libXau, libXcursor, libxcb, libXdmcp, libXext, libXfixes,
-libXi, libXinerama, libXrandr, libXrender, libXtst, libfontenc, libpciaccess,
-libxcvt, libxkbfile, libxshmfence, libXfont2, xkbcomp, xkeyboard-config, xtrans,
-fontconfig, freetype, xorg-server, cairo, fribidi, gdk-pixbuf, harfbuzz, json-c,
-libpng, pango, fcft, tllist, utf8proc, sway, swaybg, foot, JetBrains Mono,
-xf86-input-libinput,
-util-macros, xcb-proto, xorgproto,
-Linux firmware, wireless regulatory database, Linux headers, Linux kernel,
-libxkbcommon, LLVM, Lua,
-m4,
-make, Mesa, Meson,
-mpc, mpfr, nano, Ninja, OpenRC, parted, patch, PCRE2, Perl, PipeWire, pixman, pkgconf,
-popt,
-procps,
-Python,
-seatd, shadow, texinfo, util-linux, wayland, wayland-protocols, WirePlumber,
-wlroots, wpa_supplicant, xenz,
-zstd, and library recipes replace the matching Buildroot packages, and the
-target uses merged `/usr`. BusyBox, Lua, tar, and the C++ runtime still come
-from Buildroot. `xenz sync` can advance the configured repository checkouts
+The image provides a live OpenRC system with the base userland built from
+`xenz-pkg-repo` with the target x86-64 seed compiler. It keeps only the
+packages needed to install the system: Bash, coreutils, Dash, findutils, gawk,
+grep, sed, diffutils, file, less, tar, gzip, zstd, nano, xenz, packagepatch,
+Git, curl, ca-certificates, `xenz` package metadata, and the build tools
+(autoconf, automake, bison, flex, gettext, libtool, m4, make, Meson, Ninja,
+patch, pkgconf, texinfo, Python, Perl, and Lua). Disk and filesystem tools are
+util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`), e2fsprogs, dosfstools
+(`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`), parted, and
+popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant, and libnl.
+Init and boot use OpenRC, shadow, PAM, eudev, kbd, kmod, dracut, GRUB, the
+Linux kernel, Linux headers, and the wireless regulatory database. The
+desktop stack, LLVM, and firmware files other than the regulatory database
+are not included. `xenz sync` can advance the configured repository checkouts
 along their upstream branches, and `xenz pkg --install` builds and installs
 recipes into a target root. Isolated build chroots, binary package archives,
 generation based GRUB entries, a graphical desktop, and the remaining

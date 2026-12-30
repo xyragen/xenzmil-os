@@ -33,6 +33,26 @@ for required_path in "$package_repo" "$index_repo/scripts/indexPackages.lua" \
 	fi
 done
 
+# Remove files from the previous xenz package set, so packages removed from
+# the live list do not stay in the image.
+if [ -d "$target_dir/var/db/xenz/installed" ]; then
+	find "$target_dir/var/db/xenz/installed" -type f -print0 | \
+		xargs -0 cat | while IFS= read -r path; do
+			[ -n "$path" ] || continue
+			rm -f "$target_dir/$path"
+			dir=$(dirname -- "$path")
+			while [ "$dir" != "." ] && [ "$dir" != "/" ]; do
+				rmdir "$target_dir/$dir" 2>/dev/null || break
+				dir=$(dirname -- "$dir")
+			done
+		done
+fi
+rm -rf "$target_dir/var/db/xenz/installed" "$target_dir/var/db/xenz/build" \
+	"$target_dir/var/db/xenz/pkgs" "$target_dir/var/db/xenz/index" \
+	"$target_dir/var/db/xenz/provided" "$target_dir/var/cache/xenz/pkgs" \
+	"$target_dir/tmp/xenz"
+find "$target_dir/usr" "$target_dir/etc" -depth -type d -empty -delete 2>/dev/null || true
+
 mkdir -p "$cache_dir" "$db_index_dir" "$target_dir/usr/libexec/packagepatch"
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue

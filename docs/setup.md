@@ -68,11 +68,14 @@ changes.
 
 ## 6. Work with packages
 
-The live image includes `nano`, `sgdisk`, `gdisk`, `cgdisk`, `parted`,
-`cfdisk`, `fdisk`, `mkfs.ext4`, and `mkfs.vfat` for disk work. The live
-configuration points the compiler settings at the seed compiler under
+The live image is a small install toolset. It has a shell, coreutils, `nano`,
+Git, networking, and the compiler tools to run `xenz pkg --install`. For disk
+work it includes `sgdisk`, `gdisk`, `cgdisk`, `parted`, `cfdisk`, `fdisk`,
+`mkfs.ext4`, and `mkfs.vfat`. It does not include a desktop, LLVM, or firmware
+files other than the wireless regulatory database. The live configuration
+points the compiler settings at the seed compiler under
 `/usr/libexec/xenz/bootstrap/host/bin`, so a package build works without
-extra setup.
+extra setup. All binaries use the baseline x86-64 instruction set.
 
 Search the index:
 

@@ -170,6 +170,11 @@ done
 if [ -x /usr/bin/gperf ]; then
 	install -m 0755 /usr/bin/gperf "$target_dir/usr/bin/gperf"
 fi
+if [ -x /usr/bin/help2man ]; then
+	install -m 0755 /usr/bin/help2man "$target_dir/usr/bin/help2man"
+	sed -i 's/^use Locale::gettext qw(gettext);/BEGIN { eval { require Locale::gettext; 1 } or do { package Locale::gettext; sub domain { bless {}, shift } sub get { return $_[1]; } } }/' \
+		"$target_dir/usr/bin/help2man"
+fi
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.
 if [ -d "$target_dir/usr/lib64" ] && [ ! -L "$target_dir/usr/lib64" ]; then

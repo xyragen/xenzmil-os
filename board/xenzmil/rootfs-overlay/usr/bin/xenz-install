@@ -407,6 +407,9 @@ done
 if [ -x /usr/bin/gperf ]; then
 	cp -a /usr/bin/gperf "$target/usr/bin/gperf"
 fi
+if [ -x /usr/bin/help2man ]; then
+	cp -a /usr/bin/help2man "$target/usr/bin/help2man"
+fi
 if [ -x /usr/bin/getconf ]; then
 	install -Dm755 /usr/bin/getconf "$target/usr/bin/getconf"
 fi

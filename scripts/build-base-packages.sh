@@ -56,6 +56,10 @@ rm -f "$build_root/var/db/xenz/installed/dev-libs/libxml2" \
 rm -f "$build_root/var/db/xenz/installed/dev-libs/glibmm" \
 	"$build_root/var/db/xenz/build-env/dev-libs/glibmm"
 
+# Reinstall spdlog after enabling the external fmt library.
+rm -f "$build_root/var/db/xenz/installed/dev-libs/spdlog" \
+	"$build_root/var/db/xenz/build-env/dev-libs/spdlog"
+
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	for package in "$category"/*; do

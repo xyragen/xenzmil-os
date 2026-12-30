@@ -1,6 +1,6 @@
 # XenzmilOS
 
-This repository owns the Buildroot based live image, kernel configuration,
+This repository has the Buildroot based live image, kernel configuration,
 boot menu, and root filesystem overlay. The unified `xenz` command is built
 from the sibling `xenz-util` repository through this external Buildroot tree.
 

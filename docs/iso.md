@@ -35,8 +35,11 @@ defconfig, so package and image changes do not rebuild the compiler. Installed p
 OpenRC starts through the `/sbin/init` link to `openrc-init` installed by the
 `sys-apps/openrc` recipe. The OpenRC overlay patch changes its agetty service
 to run BusyBox `getty` with the `getty` argument order. The rootfs overlay
-supplies `/etc/conf.d/agetty` and `/etc/conf.d/agetty.ttyS0`, and the OpenRC
-recipe installs getty services for `tty1` and `ttyS0` in the default runlevel.
+supplies `/etc/conf.d/agetty`, `/etc/conf.d/agetty.tty1`, and
+`/etc/conf.d/agetty.ttyS0`, and the OpenRC recipe installs getty services for
+`tty1` and `ttyS0` in the default runlevel. The overlay also supplies the
+PAM `system-auth` and `login` files and `/etc/securetty` so root can log in
+on the live consoles.
 The post-build hook removes the BusyBox init scripts, empties the Buildroot
 inittab, and links `/usr/bin/sh` to the Dash recipe shell. The `sys-apps/kbd`
 and `sys-apps/procps` recipes supply the console keymap and `sysctl --system`

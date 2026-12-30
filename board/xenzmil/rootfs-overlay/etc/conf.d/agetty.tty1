@@ -1,0 +1,4 @@
+# virtual console getty on tty1
+baud="38400"
+term_type="linux"
+agetty_options=""

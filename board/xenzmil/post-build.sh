@@ -65,6 +65,9 @@ build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 
 rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
 	"$build_root/" "$target_dir/"
+# The build root also carries /etc files, so apply the board overlay again
+# after the rsync to keep the live image configuration.
+cp -a "$repo_root/board/xenzmil/rootfs-overlay/." "$target_dir/"
 # Linux firmware is the largest part of the live image. Leave it out of the
 # live ISO to keep the image size under control. Keep the regulatory database
 # so cfg80211 does not warn about a missing regulatory.db at boot.

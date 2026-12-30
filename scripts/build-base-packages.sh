@@ -291,6 +291,7 @@ media-libs/gdk-pixbuf
 media-libs/harfbuzz
 media-libs/libpng
 dev-libs/libelf
+dev-libs/spirv-llvm-translator
 media-libs/mesa
 media-libs/pango
 media-sound/alsa-lib

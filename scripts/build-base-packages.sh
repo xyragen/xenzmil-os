@@ -52,6 +52,10 @@ rm -f "$build_root/var/db/xenz/installed/x11-libs/libxkbcommon" \
 rm -f "$build_root/var/db/xenz/installed/dev-libs/libxml2" \
 	"$build_root/var/db/xenz/build-env/dev-libs/libxml2"
 
+# Reinstall glibmm after the gmmproc procdir patch.
+rm -f "$build_root/var/db/xenz/installed/dev-libs/glibmm" \
+	"$build_root/var/db/xenz/build-env/dev-libs/glibmm"
+
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	for package in "$category"/*; do

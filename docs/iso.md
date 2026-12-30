@@ -5,9 +5,9 @@ under `build/xenz-util`, clones the pinned Buildroot release into
 `buildroot-src`, applies the XenzmilOS external tree, and builds the ISO under
 `buildroot-output`. It copies the final image to
 `xenzmil-os-x86_64-mainline0.1.iso`. The image identifies itself as version
-`0.1` of the `mainline` rolling, unstable channel. The version labels this
+`0.1` of the `mainline` rolling channel. The version labels this
 install-media snapshot; repository sync follows configured upstream branches
-for updates.
+for updates, and recipes pin stable upstream releases.
 
 The external package builds `xenz` from the sibling `xenz-util` checkout. The
 rootfs post-build hook copies package recipes and patch overlays from

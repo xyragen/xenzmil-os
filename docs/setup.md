@@ -25,7 +25,7 @@ console at 115200 baud.
 The login banner shows the account to use:
 
 ```
-XenzmilOS mainline 0.1 (rolling, unstable)
+XenzmilOS mainline 0.1 (rolling)
 
 Live session
   Log in as: root
@@ -55,7 +55,8 @@ rc-service dhcpcd start
 The live configuration is `/etc/xenz/xenz.conf` and
 `/etc/xenz/build/make.conf`. `xenz.conf` points `xenz` at the mainline index
 and package repositories. `make.conf` sets the compiler, flags, jobs, and
-`USE` flags. The ISO ships an offline recipe and index snapshot in
+`USE` flags. If a target root lacks these files, `xenz` creates them with
+defaults on first use. The ISO ships an offline recipe and index snapshot in
 `/var/cache/xenz/pkgs`; `xenz pkg` uses it until the first sync. Copy repositories you want to keep under `/var/db/xenz` to your disk
 first, because `/` is a RAM overlay unless you boot with an
 `xenzmil-persist` disk. To clone or update them from upstream:

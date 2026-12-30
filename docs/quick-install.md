@@ -92,7 +92,9 @@ EOF
 ```
 
 Change `MAKEOPTS` to match the target CPU count. The installed target uses its
-own `gcc`, `g++`, and `ld` after the native toolchain is installed.
+own `gcc`, `g++`, and `ld` after the native toolchain is installed. If the
+files are missing, `xenz` creates `/etc/xenz/xenz.conf` and
+`/etc/xenz/build/make.conf` with defaults on first use.
 
 Copy the base account, shell, PAM, console, and OpenRC service files from the
 live image, then edit the target host name:

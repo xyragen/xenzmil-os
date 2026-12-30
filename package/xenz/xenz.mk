@@ -8,7 +8,7 @@
 # Unauthorized copying, modification, or redistribution
 # of the source code is prohibited.
 
-XENZ_VERSION = local
+XENZ_VERSION = $(shell git -C $(BR2_EXTERNAL_XENZMIL_PATH)/../xenz-util rev-parse --short HEAD)
 XENZ_SITE = $(BR2_EXTERNAL_XENZMIL_PATH)/../xenz-util
 XENZ_SITE_METHOD = local
 XENZ_DEPENDENCIES = libyaml

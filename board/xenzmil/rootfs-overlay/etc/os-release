@@ -1,8 +1,8 @@
 NAME="XenzmilOS"
 ID=xenzmil
 ID_LIKE=linux
-PRETTY_NAME="XenzmilOS mainline 0.1 (rolling, unstable)"
+PRETTY_NAME="XenzmilOS mainline 0.1 (rolling)"
 VERSION="mainline-0.1"
 VERSION_ID="0.1"
 VERSION_CODENAME=mainline
-BUILD_ID=rolling-unstable
+BUILD_ID=rolling

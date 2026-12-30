@@ -38,6 +38,12 @@ done
 mkdir -p "$build_root/var/db/xenz/pkgs" "$build_root/var/db/xenz/index" \
 	"$build_root/var/db/xenz/provided"
 
+# xenz is built from the moving xenz-util checkout. Always reinstall it so a
+# stale previous build does not stay in the live image after xenz-util changes.
+rm -f "$build_root/usr/bin/xenz" \
+	"$build_root/var/db/xenz/installed/sys-apps/xenz" \
+	"$build_root/var/db/xenz/build-env/sys-apps/xenz"
+
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	for package in "$category"/*; do

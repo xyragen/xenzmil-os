@@ -5,8 +5,9 @@ boot menu, and root filesystem overlay. The unified `xenz` command is built
 from the sibling `xenz-util` repository through this external Buildroot tree.
 
 XenzmilOS is the `mainline` rolling channel. It tracks the moving package and
-index repositories and is intended to carry unstable updates. Version `0.1`
-identifies this install-media snapshot; it is not a fixed-support release.
+index repositories, pins stable upstream releases per package, and rebuilds
+from source when configuration changes. Version `0.1` identifies this
+install-media snapshot; it is not a fixed-support release.
 
 Build the x86-64 ISO with:
 
@@ -53,7 +54,8 @@ recipes into a target root. Local overlay recipes override target root recipes,
 `--chroot` runs package build steps inside the target root, and `xenz gen
 --create` snapshots the installed state with deduplicated file content. XenzmilOS is installed manually from the live image; there is no disk
 installer. The live image includes `/etc/xenz/xenz.conf` and
-`/etc/xenz/build/make.conf` for package builds. The native
+`/etc/xenz/build/make.conf` for package builds. `xenz` creates those files
+with defaults when they are missing. The native
 toolchain recipes for binutils, glibc, and GCC and the bootstrap recipes for
 binutils and GCC are present in `xenz-pkg-repo`. Still missing: an automatic
 command for the full native bootstrap sequence, alternative init switching,

@@ -109,6 +109,14 @@ if [ -f "$target_dir/var/db/xenz/installed/sys-devel/llvm" ]; then
 	rm -f "$target_dir/var/db/xenz/build-env/sys-devel/llvm"
 fi
 ln -sfn dash "$target_dir/usr/bin/sh"
+# Use Bash as the interactive root login shell in the live image.
+sed -i 's#^root:x:0:0:root:/root:/bin/sh$#root:x:0:0:root:/root:/bin/bash#' \
+	"$target_dir/etc/passwd"
+for login_shell in /bin/sh /bin/dash /bin/bash; do
+	if ! grep -qxF "$login_shell" "$target_dir/etc/shells" 2>/dev/null; then
+		printf '%s\n' "$login_shell" >> "$target_dir/etc/shells"
+	fi
+done
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.
 if [ -d "$target_dir/usr/lib64" ] && [ ! -L "$target_dir/usr/lib64" ]; then

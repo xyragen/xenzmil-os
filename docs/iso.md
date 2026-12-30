@@ -52,7 +52,12 @@ no password. The post-build hook copies the overlay after Buildroot writes its
 default `/etc/issue`, so the banner stays in the image. See
 [the setup guide](setup.md) for the first-boot steps.
 The post-build hook removes the BusyBox init scripts, empties the Buildroot
-inittab, and links `/usr/bin/sh` to the Dash recipe shell. The `sys-apps/kbd`
+inittab, and links `/usr/bin/sh` to the Dash recipe shell. The root login
+shell is `/bin/bash`, so shell builtins such as `help` work at the console.
+The kernel enables the DRM simple and Bochs framebuffers with the framebuffer
+console, and the live GRUB entry requests a 1024x768 graphics mode. The video
+console uses the framebuffer mode (1024x768 or larger, such as 1280x800 under
+QEMU stdvga) instead of the 80x25 VGA text mode. The `sys-apps/kbd`
 and `sys-apps/procps` recipes supply the console keymap and `sysctl --system`
 commands used by the OpenRC boot services.
 

@@ -53,6 +53,7 @@ recipes into a target root. Isolated build chroots, binary package archives,
 generation based GRUB entries, a graphical desktop, and the remaining
 bootstrap recipes are still being implemented.
 
-See [the bootstrap package checklist](docs/bootstrap-packages.md) for the
+See [the setup guide](docs/setup.md) for how to boot and use the live image,
+and [the bootstrap package checklist](docs/bootstrap-packages.md) for the
 missing recipes needed for a first installed system and the intended build
 order.

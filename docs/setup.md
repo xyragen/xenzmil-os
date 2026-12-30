@@ -1,0 +1,111 @@
+# Setup
+
+This guide describes how to start and use the XenzmilOS live image. XenzmilOS
+is the `mainline` rolling channel. Version `0.1` is the install-media snapshot.
+
+## 1. Build the ISO
+
+Follow [the live ISO build guide](iso.md). The build creates
+`xenzmil-os-x86_64-mainline0.1.iso` in the repository root.
+
+## 2. Boot the live image
+
+Attach the ISO to a virtual machine or a physical machine.
+
+- Firmware: BIOS or x86-64 UEFI. The image carries both boot records.
+- Memory: at least 3 GB. Use 4 GB for comfort.
+- Disk: the live image does not need a disk. Everything runs from RAM.
+
+The GRUB menu has one entry: `XenzmilOS live`. After it boots, OpenRC starts
+two login prompts: `tty1` on the video console and `ttyS0` on the serial
+console at 115200 baud.
+
+## 3. Log in
+
+The login banner shows the account to use:
+
+```
+XenzmilOS mainline 0.1 (rolling, unstable)
+
+Live session
+  Log in as: root
+  Password: none (press Enter)
+```
+
+Type `root` and press Enter. The account has no password, so press Enter at the
+password prompt. The shell is `/bin/bash`.
+
+## 4. Network
+
+The live boot starts the `network` service and asks DHCP for an address on
+`eth0`. Check the address with:
+
+```sh
+ip addr show eth0
+```
+
+If DHCP did not run, start the service manually:
+
+```sh
+rc-service network start
+```
+
+## 5. Sync the repositories
+
+The live configuration is `/etc/xenzmil/xenzmil.conf`. It points `xenz` at the
+mainline index and package repositories. Copy the repositories under
+`/var/db/xenz` to your disk first, because `/` is a RAM overlay and changes
+are lost on reboot. On the live image, `/var/db/xenz/pkgs` and
+`/var/db/xenz/index` already contain the recipe and index snapshot from the
+ISO. To update them from upstream:
+
+```sh
+xenz sync
+```
+
+`xenz sync` uses `git pull --ff-only`. It stops when a checkout has local
+changes.
+
+## 6. Work with packages
+
+Search the index:
+
+```sh
+xenz pkg --search <query>
+```
+
+Install or remove a package:
+
+```sh
+xenz pkg --install <category/package>
+xenz pkg --remove <category/package>
+```
+
+`--root=<path>` selects another target root, for example a mounted disk:
+
+```sh
+xenz pkg --install sys-apps/less --root=/mnt
+```
+
+Install reads `var/db/xenz/index/index.yml` under the target root, builds each
+recipe from source with the seed compiler, and records a manifest under
+`var/db/xenz/installed`. The live image does not contain binary package
+archives. Each package is compiled from source, so installs can take time.
+
+The first native toolchain recipes, disk installer, and build chroot support
+are not ready yet. See
+[the bootstrap package checklist](bootstrap-packages.md) for the remaining
+work.
+
+## 7. Persist changes
+
+The live root uses a tmpfs overlay over the read-only squashfs image. Files
+written to `/` exist only until reboot. To keep work, copy it to a mounted
+disk or to a remote host before you shut down.
+
+## Notes
+
+- The live image includes firmware only for the wireless regulatory database.
+  Most hardware drivers need firmware from `sys-kernel/linux-firmware`.
+- Root can log in only on `tty1` through `tty6`, `ttyS0`, and `console`; these
+  are listed in `/etc/securetty`.

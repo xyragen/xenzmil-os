@@ -37,9 +37,12 @@ OpenRC starts through the `/sbin/init` link to `openrc-init` installed by the
 to run BusyBox `getty` with the `getty` argument order. The rootfs overlay
 supplies `/etc/conf.d/agetty`, `/etc/conf.d/agetty.tty1`, and
 `/etc/conf.d/agetty.ttyS0`, and the OpenRC recipe installs getty services for
-`tty1` and `ttyS0` in the default runlevel. The overlay also supplies the
-PAM `system-auth` and `login` files and `/etc/securetty` so root can log in
-on the live consoles.
+`tty1` and `ttyS0` in the default runlevel. The overlay also supplies the PAM `system-auth` and `login` files and
+`/etc/securetty` so root can log in on the live consoles. The overlay
+`/etc/issue` is the login banner. It tells the user to log in as `root` with
+no password. The post-build hook copies the overlay after Buildroot writes its
+default `/etc/issue`, so the banner stays in the image. See
+[the setup guide](setup.md) for the first-boot steps.
 The post-build hook removes the BusyBox init scripts, empties the Buildroot
 inittab, and links `/usr/bin/sh` to the Dash recipe shell. The `sys-apps/kbd`
 and `sys-apps/procps` recipes supply the console keymap and `sysctl --system`

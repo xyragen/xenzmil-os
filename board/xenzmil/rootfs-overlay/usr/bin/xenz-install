@@ -396,6 +396,17 @@ for tool in ar as ld nm objcopy objdump ranlib readelf strip; do
 			"$target/usr/bin/$tool"
 	fi
 done
+for compiler in gcc cc; do
+	ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-gcc.br_real" \
+		"$target/usr/bin/$compiler"
+done
+for compiler in g++ c++; do
+	ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-g++.br_real" \
+		"$target/usr/bin/$compiler"
+done
+if [ -x /usr/bin/gperf ]; then
+	cp -a /usr/bin/gperf "$target/usr/bin/gperf"
+fi
 if [ -x /usr/bin/getconf ]; then
 	install -Dm755 /usr/bin/getconf "$target/usr/bin/getconf"
 fi

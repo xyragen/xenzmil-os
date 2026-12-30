@@ -159,6 +159,17 @@ for tool in ar as ld nm objcopy objdump ranlib readelf strip; do
 			"$target_dir/usr/bin/$tool"
 	fi
 done
+for compiler in gcc cc; do
+	ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-gcc.br_real" \
+		"$target_dir/usr/bin/$compiler"
+done
+for compiler in g++ c++; do
+	ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-g++.br_real" \
+		"$target_dir/usr/bin/$compiler"
+done
+if [ -x /usr/bin/gperf ]; then
+	install -m 0755 /usr/bin/gperf "$target_dir/usr/bin/gperf"
+fi
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.
 if [ -d "$target_dir/usr/lib64" ] && [ ! -L "$target_dir/usr/lib64" ]; then

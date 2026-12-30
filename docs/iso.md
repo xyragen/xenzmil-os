@@ -95,8 +95,9 @@ target root, recipes in `[repos].local_overlay` override target root recipes,
 `--chroot` runs package build steps inside the target root, and `xenz gen
 --create` snapshots the installed state with deduplicated content. The native
 binutils, glibc, and GCC recipes and the `sys-devel/binutils-bootstrap` and
-`sys-devel/gcc-bootstrap` recipes are present. The rootfs overlay installs
-`/usr/bin/xenz-install` for an automated disk install. Still missing: an
+`sys-devel/gcc-bootstrap` recipes are present. The rootfs overlay installs `/etc/xenz/xenz.conf` and
+`/etc/xenz/build/make.conf` for manual source installation. There is no disk
+installer. Still missing: an
 automatic command for the full native bootstrap sequence, alternative init
 switching, and generation based kernel and GRUB menu updates.
 

@@ -99,6 +99,11 @@ fi
 # The build root also carries /etc files, so apply the board overlay again
 # after the rsync to keep the live image configuration.
 cp -a "$repo_root/board/xenzmil/rootfs-overlay/." "$target_dir/"
+# Remove files from older images, such as the removed disk installer and the
+# old single-file configuration path.
+rm -f "$target_dir/usr/bin/xenz-install" \
+	"$target_dir/etc/xenzmil/xenzmil.conf"
+rmdir "$target_dir/etc/xenzmil" 2>/dev/null || true
 # Keep the full firmware tree in the live image so common hardware works out
 # of the box. The regulatory database is part of it.
 for regulatory_file in regulatory.db regulatory.db.p7s; do

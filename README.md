@@ -51,8 +51,9 @@ about 1.3 GiB. `xenz sync` can advance the configured repository checkouts
 along their upstream branches, and `xenz pkg --install` builds and installs
 recipes into a target root. Local overlay recipes override target root recipes,
 `--chroot` runs package build steps inside the target root, and `xenz gen
---create` snapshots the installed state with deduplicated file content. The
-live image includes `xenz-install` for an automated disk install. The native
+--create` snapshots the installed state with deduplicated file content. XenzmilOS is installed manually from the live image; there is no disk
+installer. The live image includes `/etc/xenz/xenz.conf` and
+`/etc/xenz/build/make.conf` for package builds. The native
 toolchain recipes for binutils, glibc, and GCC and the bootstrap recipes for
 binutils and GCC are present in `xenz-pkg-repo`. Still missing: an automatic
 command for the full native bootstrap sequence, alternative init switching,

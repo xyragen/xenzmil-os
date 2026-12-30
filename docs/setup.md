@@ -52,10 +52,11 @@ rc-service dhcpcd start
 
 ## 5. Sync the repositories
 
-The live configuration is `/etc/xenzmil/xenzmil.conf`. It points `xenz` at the
-mainline index and package repositories. The ISO ships an offline recipe and
-index snapshot in `/var/cache/xenz/pkgs`; `xenz pkg` uses it until the first
-sync. Copy repositories you want to keep under `/var/db/xenz` to your disk
+The live configuration is `/etc/xenz/xenz.conf` and
+`/etc/xenz/build/make.conf`. `xenz.conf` points `xenz` at the mainline index
+and package repositories. `make.conf` sets the compiler, flags, jobs, and
+`USE` flags. The ISO ships an offline recipe and index snapshot in
+`/var/cache/xenz/pkgs`; `xenz pkg` uses it until the first sync. Copy repositories you want to keep under `/var/db/xenz` to your disk
 first, because `/` is a RAM overlay unless you boot with an
 `xenzmil-persist` disk. To clone or update them from upstream:
 
@@ -114,16 +115,10 @@ libraries are used. An automatic command that runs the whole native bootstrap
 sequence is not ready yet. See
 [the bootstrap package checklist](bootstrap-packages.md) for the stage order.
 
-The live image also has `xenz-install`, a disk installer that partitions a
-disk, installs the base package set from recipes, writes `/etc/fstab` and the
-standard boot files, generates the initramfs, and installs GRUB.
-
-```sh
-xenz-install --disk /dev/vda --boot uefi --yes
-```
-
-See [the quick install guide](quick-install.md) for the installer options and
-the manual steps.
+XenzmilOS has no disk installer. You partition and mount a disk by hand,
+write `/etc/xenz/xenz.conf` and `/etc/xenz/build/make.conf`, install packages
+from source, and write the boot files. See
+[the manual install guide](quick-install.md) for the full steps.
 
 The standard boot filesystem layout is `/boot/vmlinuz-linux`,
 `/boot/initramfs-linux.img`, `/boot/grub/grub.cfg`, and the EFI system

@@ -88,19 +88,26 @@ rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
 # The build root also carries /etc files, so apply the board overlay again
 # after the rsync to keep the live image configuration.
 cp -a "$repo_root/board/xenzmil/rootfs-overlay/." "$target_dir/"
-# Linux firmware is the largest part of the live image. Leave it out of the
-# live ISO to keep the image size under control. Keep the regulatory database
-# so cfg80211 does not warn about a missing regulatory.db at boot.
-rm -rf "$target_dir/usr/lib/firmware"
-mkdir -p "$target_dir/usr/lib/firmware"
+# Keep the full firmware tree in the live image so common hardware works out
+# of the box. The regulatory database is part of it.
 for regulatory_file in regulatory.db regulatory.db.p7s; do
-	if [ ! -e "$build_root/usr/lib/firmware/$regulatory_file" ]; then
-		echo "xenzmil post-build: missing $regulatory_file in build root" >&2
+	if [ ! -e "$target_dir/usr/lib/firmware/$regulatory_file" ]; then
+		echo "xenzmil post-build: missing $regulatory_file in target" >&2
 		exit 1
 	fi
-	cp -a "$build_root/usr/lib/firmware/$regulatory_file" \
-		"$target_dir/usr/lib/firmware/$regulatory_file"
 done
+# The live image builds with the bootstrap compiler. LLVM is needed to build
+# Mesa during the image build, but its development binaries and static
+# libraries are too large for the install image. Remove it from the live root
+# while keeping the recipe and its installed build data in xenz-root.
+if [ -f "$target_dir/var/db/xenz/installed/sys-devel/llvm" ]; then
+	while IFS= read -r path; do
+		[ -n "$path" ] || continue
+		rm -f "$target_dir/$path"
+	done < "$target_dir/var/db/xenz/installed/sys-devel/llvm"
+	rm -f "$target_dir/var/db/xenz/installed/sys-devel/llvm"
+	rm -f "$target_dir/var/db/xenz/build-env/sys-devel/llvm"
+fi
 ln -sfn dash "$target_dir/usr/bin/sh"
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be
 # symlinks to lib so the /lib64/ld-linux-x86-64.so.2 interpreter resolves.

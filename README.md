@@ -28,25 +28,27 @@ device, layers a tmpfs overlay over it, and starts OpenRC in the merged root.
 OpenRC runs `udev` in `sysinit` and `dhcpcd` in `default` so devices and
 network come up automatically. This keeps the GRUB initrd small.
 
-The image provides a live OpenRC system with the base userland built from
-`xenz-pkg-repo` with the target x86-64 seed compiler. It keeps only the
-packages needed to install the system: Bash, coreutils, Dash, findutils, gawk,
-grep, sed, diffutils, file, less, tar, gzip, zstd, nano, xenz, packagepatch,
-Git, curl, ca-certificates, `xenz` package metadata, and the build tools
+The image provides a live OpenRC system built from `xenz-pkg-repo` with the
+target x86-64 seed compiler. It includes the base userland: Bash, coreutils,
+Dash, findutils, gawk, grep, sed, diffutils, file, less, tar, gzip, zstd,
+nano, xenz, packagepatch, Git, curl, ca-certificates, and the build tools
 (autoconf, automake, bison, flex, gettext, libtool, m4, make, Meson, Ninja,
-patch, pkgconf, texinfo, Python, Perl, and Lua). Disk and filesystem tools are
-util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`), e2fsprogs, dosfstools
-(`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`), parted, and
-popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant, and libnl.
-Init and boot use OpenRC with active `udev` and `dhcpcd` services, shadow,
-PAM, eudev, kbd, kmod, dracut, GRUB, the
-Linux kernel, Linux headers, and the wireless regulatory database. The
-desktop stack, LLVM, and firmware files other than the regulatory database
-are not included. `xenz sync` can advance the configured repository checkouts
+patch, pkgconf, texinfo, Python, Perl, Lua, and CMake). Disk and filesystem
+tools are util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`), e2fsprogs,
+dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`),
+parted, and popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant,
+and libnl. Init and boot use OpenRC with active `udev` and `dhcpcd` services,
+shadow, PAM, eudev, kbd, kmod, dracut, GRUB, the Linux kernel, and Linux
+headers. The live root also carries the full Linux firmware tree and the
+Wayland and X11 desktop stack: Wayland, wlroots, Sway, Foot, swaybg, Mesa,
+PipeWire, WirePlumber, the font stack, Xorg server, X11 libraries, and the
+input driver. LLVM is built for Mesa during the image build, then left out of
+the live root because its tools and static libraries are large. The ISO is
+about 1.3 GiB. `xenz sync` can advance the configured repository checkouts
 along their upstream branches, and `xenz pkg --install` builds and installs
 recipes into a target root. Isolated build chroots, binary package archives,
-generation based GRUB entries, a graphical desktop, and the remaining
-bootstrap recipes are still being implemented.
+generation based GRUB entries, and the native toolchain recipes are still
+being implemented.
 
 See [the setup guide](docs/setup.md) for how to boot and use the live image,
 and [the bootstrap package checklist](docs/bootstrap-packages.md) for the

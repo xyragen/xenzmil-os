@@ -16,16 +16,20 @@ packagepatch Lua tool from the sibling `pakpatch` checkout, and installs the
 x86-64 seed compiler under `/usr/libexec/xenz/bootstrap/host`.
 
 The post-build hook runs `scripts/build-base-packages.sh`, which builds the
-base recipes from `xenz-pkg-repo` into `buildroot-output/xenz-root` and copies
-that tree into the target root. The build runs `xenz pkg --install` with the
-seed compiler from `buildroot-output/host/bin`, rebuilt against the ISO glibc
-sysroot. Provided markers under `var/db/xenz/provided` record the host build
-toolchain and bootstrap tools for dependency resolution. The base set supplies
-only the packages needed to install the OS: Bash, coreutils, Dash, file, kbd,
-kmod, less, nano, Git, networking tools, disk tools (util-linux, e2fsprogs,
-dosfstools, gptfdisk, parted), the seed-compiler build tools (Perl, Python,
-make, Meson, Ninja, OpenRC, pkgconf, procps, zstd), and the sys-libs library
-recipes they need;
+base recipes and the extra live packages from `xenz-pkg-repo` into
+`buildroot-output/xenz-root` and copies that tree into the target root. The
+build runs `xenz pkg --install` with the seed compiler from
+`buildroot-output/host/bin`, rebuilt against the ISO glibc sysroot. Provided
+markers under `var/db/xenz/provided` record the host build toolchain and
+bootstrap tools for dependency resolution. The base set supplies the install
+userland: Bash, coreutils, Dash, file, kbd, kmod, less, nano, Git, networking
+tools, disk tools (util-linux, e2fsprogs, dosfstools, gptfdisk, parted), the
+seed-compiler build tools (Perl, Python, make, Meson, Ninja, OpenRC, pkgconf,
+procps, zstd), and the sys-libs library recipes they need. The extra set adds
+the full firmware tree (`sys-kernel/linux-firmware`), the Wayland and X11
+desktop stack (Wayland, wlroots, Sway, Foot, swaybg, Mesa, PipeWire,
+WirePlumber, the font stack, Xorg server, X11 libraries, and the input driver),
+CMake, and their supporting libraries;
 Buildroot's Bash, coreutils, Dash, and Perl are disabled in the defconfig, and
 `BR2_ROOTFS_MERGED_USR` makes `/bin`, `/sbin`, and `/lib` links into `/usr`. The Python recipe carries a patch for OpenSSL 4.
 The build uses the real seed compiler binaries and a small target runner for
@@ -64,8 +68,13 @@ The ISO uses an Arch-style live layout:
 - `/x86_64/airootfs.sfs` for the live root squashfs (zstd, extreme)
 - `/docs/README.md`, `/docs/setup.md`, and `/docs/quick-install.md`
 
+The post-build hook keeps the full `/usr/lib/firmware` tree in the target
+root. LLVM is built in `xenz-root` because Mesa needs it at build time. Its
+files, manifest, and build environment snapshot are then removed from the live
+target root to keep the image small. The resulting ISO is about 1.3 GiB.
+
 It leaves out syslinux, memtest86+, a second fallback kernel, a 32-bit UEFI
-loader, a Gentoo portage tree, and desktop packages because XenzmilOS does not
+loader, a Gentoo portage tree, and LLVM binaries because XenzmilOS does not
 need them on the install image.
 
 The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,

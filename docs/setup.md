@@ -68,11 +68,13 @@ changes.
 
 ## 6. Work with packages
 
-The live image is a small install toolset. It has a shell, coreutils, `nano`,
-Git, networking, and the compiler tools to run `xenz pkg --install`. For disk
-work it includes `sgdisk`, `gdisk`, `cgdisk`, `parted`, `cfdisk`, `fdisk`,
-`mkfs.ext4`, and `mkfs.vfat`. It does not include a desktop, LLVM, or firmware
-files other than the wireless regulatory database. The live configuration
+The live image has a shell, coreutils, `nano`, Git, networking, and the
+compiler tools to run `xenz pkg --install`. For disk work it includes `sgdisk`,
+`gdisk`, `cgdisk`, `parted`, `cfdisk`, `fdisk`, `mkfs.ext4`, and `mkfs.vfat`.
+It includes the full Linux firmware tree and a desktop stack: Sway, Foot,
+swaybg, Wayland, wlroots, Mesa, PipeWire, WirePlumber, fonts, Xorg server, and
+the X11 libraries. It does not include LLVM binaries; LLVM is in the recipe
+index and `xenz` can build it when a package needs it. The live configuration
 points the compiler settings at the seed compiler under
 `/usr/libexec/xenz/bootstrap/host/bin`, so a package build works without
 extra setup. All binaries use the baseline x86-64 instruction set.
@@ -118,7 +120,7 @@ disk or to a remote host before you shut down.
 
 ## Notes
 
-- The live image includes firmware only for the wireless regulatory database.
-  Most hardware drivers need firmware from `sys-kernel/linux-firmware`.
+- The live image includes the full firmware tree from
+  `sys-kernel/linux-firmware`.
 - Root can log in only on `tty1` through `tty6`, `ttyS0`, and `console`; these
   are listed in `/etc/securetty`.

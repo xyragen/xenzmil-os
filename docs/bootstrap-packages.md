@@ -1,7 +1,8 @@
 # Packages needed for a first Xenzmil install
 
 This is the package-recipe checklist for a minimal, bootable, source-buildable
-Xenzmil system. It does not include a desktop. Add each recipe under
+Xenzmil system. The live ISO now also builds the desktop stack and the full
+firmware tree. Add each recipe under
 `xenz-pkg-repo/<category>/<name>/` with `pkg_config.yml` and
 `dependencies.yml`. Keep package build commands compatible with the Xenz
 `DESTDIR` staging directory and declare direct build and runtime dependencies.
@@ -109,15 +110,15 @@ The live ISO boots through OpenRC to a login prompt in QEMU. The base set now
 also contains `sys-apps/kbd`, `sys-apps/kmod`, and `sys-apps/procps` for the
 keyboard, module, and sysctl boot services.
 
-## Add for the desktop-capable ISO
+## Desktop-capable ISO
 
-These can follow the first bootable base; they are not required to get a shell
-and networking:
-
-- `x11-base/xorg-server` and `x11-libs` for X11 compatibility
-- a desktop environment and its terminal, display manager, fonts, and themes
-- split graphics drivers into explicit `drivers/mesa`, `drivers/wayland-nvidia`,
-  and `drivers/x11-nvidia` packages as the specs require
+The live ISO includes the Wayland and X11 desktop stack: `gui-wm/sway`,
+`gui-terminals/foot`, `gui-apps/swaybg`, `gui-libs/wayland`, `gui-libs/wlroots`,
+`media-libs/mesa`, `media-sound/pipewire`, `media-sound/wireplumber`,
+`media-fonts/jetbrains-mono`, `x11-base/xorg-server`, the X11 libraries, and
+`x11-drivers/xf86-input-libinput`. Remaining work: split graphics drivers into
+explicit `drivers/mesa`, `drivers/wayland-nvidia`, and `drivers/x11-nvidia`
+packages as the specs require.
 
 ## Build order
 

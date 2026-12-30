@@ -48,6 +48,10 @@ rm -f "$build_root/usr/bin/xenz" \
 rm -f "$build_root/var/db/xenz/installed/x11-libs/libxkbcommon" \
 	"$build_root/var/db/xenz/build-env/x11-libs/libxkbcommon"
 
+# Reinstall libxml2 after its schematron option change.
+rm -f "$build_root/var/db/xenz/installed/dev-libs/libxml2" \
+	"$build_root/var/db/xenz/build-env/dev-libs/libxml2"
+
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	for package in "$category"/*; do

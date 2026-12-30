@@ -18,9 +18,14 @@ The build uses the pinned Buildroot 2026.11 commit and creates
 `xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and
 x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
 The root filesystem is stored as a compressed squashfs image at
-`/live/rootfs.squashfs`. A small static initramfs (`board/xenzmil/live-init.c`)
-mounts the image read-only through a loop device, layers a tmpfs overlay over
-it, and starts OpenRC in the merged root. This keeps the GRUB initrd small.
+`/x86_64/airootfs.sfs`. The kernel and initramfs are at
+`/boot/x86_64/vmlinuz-linux` and `/boot/x86_64/initramfs-linux.img`.
+`/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` provide BIOS boot, and
+`/EFI/BOOT/BOOTx64.EFI` provides x86-64 UEFI boot. `/docs` holds the README,
+the setup guide, and the quick install guide. A small static initramfs
+(`board/xenzmil/live-init.c`) mounts the image read-only through a loop
+device, layers a tmpfs overlay over it, and starts OpenRC in the merged root.
+This keeps the GRUB initrd small.
 
 The image provides a live OpenRC system with the base userland built from
 `xenz-pkg-repo` with the target x86-64 seed compiler. It keeps only the

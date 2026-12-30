@@ -53,9 +53,19 @@ commands used by the OpenRC boot services.
 
 The GRUB live menu in `board/xenzmil/grub.cfg` has one generic entry that boots
 the ISO kernel and initramfs on the video console and the `ttyS0` serial
-console. The initramfs is the full root filesystem as an XZ-compressed CPIO; it needs
-about 3 GB of RAM in QEMU to unpack and boot. Buildroot's GRUB ISO support
-emits BIOS and x86-64 UEFI boot records.
+console. Buildroot's GRUB ISO support emits BIOS and x86-64 UEFI boot records.
+
+The ISO uses an Arch-style live layout:
+
+- `/boot/x86_64/vmlinuz-linux` and `/boot/x86_64/initramfs-linux.img`
+- `/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` for BIOS boot
+- `/EFI/BOOT/BOOTx64.EFI` and `/EFI/BOOT/grub.cfg` for x86-64 UEFI boot
+- `/x86_64/airootfs.sfs` for the live root squashfs (zstd, extreme)
+- `/docs/README.md`, `/docs/setup.md`, and `/docs/quick-install.md`
+
+It leaves out syslinux, memtest86+, a second fallback kernel, a 32-bit UEFI
+loader, a Gentoo portage tree, and desktop packages because XenzmilOS does not
+need them on the install image.
 
 The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,
 Lua, tar, the C++ runtime, and the seed toolchain runtime still come from

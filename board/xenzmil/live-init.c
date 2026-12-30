@@ -122,7 +122,7 @@ static int media_has_image(const char *device)
 
 	if (mount(device, "/cdrom", "iso9660", MS_RDONLY, "") != 0)
 		return -1;
-	if (stat("/cdrom/live/rootfs.squashfs", &status) != 0 ||
+	if (stat("/cdrom/x86_64/airootfs.sfs", &status) != 0 ||
 	    !S_ISREG(status.st_mode)) {
 		umount("/cdrom");
 		return -1;
@@ -213,7 +213,7 @@ int main(void)
 		msg("no XenzmilOS live media found");
 		goto failed;
 	}
-	if (setup_loop("/cdrom/live/rootfs.squashfs", loop_device,
+	if (setup_loop("/cdrom/x86_64/airootfs.sfs", loop_device,
 		       sizeof(loop_device)) != 0)
 		goto failed;
 	if (mount_one(loop_device, "/lower", "squashfs", MS_RDONLY, "") != 0)

@@ -13,6 +13,7 @@ set -eu
 
 binaries_dir=${1:?Buildroot binaries directory is required}
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
 buildroot_output=$(CDPATH= cd -- "$binaries_dir/.." && pwd -P)
 host_dir=$buildroot_output/host
 iso_dir=$binaries_dir/live-iso
@@ -40,7 +41,8 @@ for regulatory_file in regulatory.db regulatory.db.p7s; do
 done
 
 rm -rf "$iso_dir" "$initramfs_dir"
-mkdir -p "$iso_dir/boot/grub" "$iso_dir/live" \
+mkdir -p "$iso_dir/boot/x86_64" "$iso_dir/boot/grub" \
+	"$iso_dir/EFI/BOOT" "$iso_dir/x86_64" "$iso_dir/docs" \
 	"$initramfs_dir/dev" "$initramfs_dir/proc" "$initramfs_dir/sys" \
 	"$initramfs_dir/cdrom" "$initramfs_dir/lower" \
 	"$initramfs_dir/overlay" "$initramfs_dir/newroot" \
@@ -52,20 +54,29 @@ cp "$buildroot_output/target/usr/lib/firmware/regulatory.db" \
 "$host_dir/bin/x86_64-buildroot-linux-gnu-gcc" -static -Os -s \
 	-march=x86-64 -mtune=generic -Wall -Wextra \
 	-o "$initramfs_dir/init" "$script_dir/live-init.c"
-XENZ_INITRAMFS_DIR=$initramfs_dir XENZ_INITRAMFS_CPIO=$iso_dir/boot/initrd.cpio \
+XENZ_INITRAMFS_DIR=$initramfs_dir \
+	XENZ_INITRAMFS_CPIO=$iso_dir/boot/x86_64/initramfs-linux.img.raw \
 	"$host_dir/bin/fakeroot" -- sh -c '
 		cd "$XENZ_INITRAMFS_DIR" || exit 1
 		mknod -m 0622 dev/console c 5 1
 		mknod -m 0666 dev/null c 1 3
 		find . -print | LC_ALL=C sort | cpio --quiet -o -H newc > "$XENZ_INITRAMFS_CPIO"
 	'
-gzip -9 -n -c "$iso_dir/boot/initrd.cpio" > "$iso_dir/boot/initrd"
-rm -f "$iso_dir/boot/initrd.cpio"
+gzip -9 -n -c "$iso_dir/boot/x86_64/initramfs-linux.img.raw" \
+	> "$iso_dir/boot/x86_64/initramfs-linux.img"
+rm -f "$iso_dir/boot/x86_64/initramfs-linux.img.raw"
 
-cp "$binaries_dir/bzImage" "$iso_dir/boot/bzImage"
+cp "$binaries_dir/bzImage" "$iso_dir/boot/x86_64/vmlinuz-linux"
 cp "$binaries_dir/grub-eltorito.img" "$iso_dir/boot/grub/grub-eltorito.img"
 cp "$script_dir/grub.cfg" "$iso_dir/boot/grub/grub.cfg"
-cp "$binaries_dir/rootfs.squashfs" "$iso_dir/live/rootfs.squashfs"
+cp "$binaries_dir/rootfs.squashfs" "$iso_dir/x86_64/airootfs.sfs"
+cp "$binaries_dir/efi-part/EFI/BOOT/bootx64.efi" \
+	"$iso_dir/EFI/BOOT/BOOTx64.EFI"
+cp "$binaries_dir/efi-part/EFI/BOOT/grub.cfg" \
+	"$iso_dir/EFI/BOOT/grub.cfg"
+cp "$repo_root/README.md" "$iso_dir/docs/README.md"
+cp "$repo_root/docs/setup.md" "$iso_dir/docs/setup.md"
+cp "$repo_root/docs/quick-install.md" "$iso_dir/docs/quick-install.md"
 
 dd if=/dev/zero of="$iso_dir/boot/fat.efi" bs=1M count=2 status=none
 "$host_dir/sbin/mkfs.vfat" "$iso_dir/boot/fat.efi" >/dev/null
@@ -73,7 +84,7 @@ dd if=/dev/zero of="$iso_dir/boot/fat.efi" bs=1M count=2 status=none
 	"$binaries_dir/efi-part/EFI" ::/
 
 "$host_dir/bin/xorriso" -as mkisofs \
-	-J -R \
+	-J -R -V "XENZMILOS" \
 	-b boot/grub/grub-eltorito.img \
 	-no-emul-boot -boot-load-size 4 -boot-info-table \
 	-eltorito-alt-boot --efi-boot boot/fat.efi -no-emul-boot \

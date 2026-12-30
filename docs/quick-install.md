@@ -1,9 +1,31 @@
 # Quick install guide
 
 The live image has the tools needed to make a disk and install XenzmilOS from
-source. The automated installer is not ready yet. These steps show the manual
-flow with the standard boot filesystem layout. The target root is
+source. `xenz-install` automates the whole flow. The manual steps below show
+the same steps with the standard boot filesystem layout. The target root is
 `/mnt/xenzmil/`.
+
+## Automated install
+
+Boot the ISO, log in as `root`, and run:
+
+```sh
+xenz-install --disk /dev/vda --boot uefi --yes
+```
+
+Replace `/dev/vda` with the target disk. Use `--boot bios` for a Legacy BIOS
+system. Other options are `--root <path>`, `--esp-size <size>`, `--hostname
+<name>`, and `--root-password <pw>`. Without `--yes`, the installer asks before
+it erases the disk.
+
+The installer partitions and formats the disk, mounts the new root at
+`/mnt/xenzmil`, copies the recipe index and recipes into the new root, and
+installs the base package set from source with `xenz pkg --install`. It then
+writes `/etc/fstab` and `/etc/hostname`, copies the kernel to
+`/boot/vmlinuz-linux`, runs `dracut` for `/boot/initramfs-linux.img`, installs
+GRUB, writes `/boot/grub/grub.cfg`, enables the OpenRC services, and sets the
+root password. Package builds from source can take a long time, especially
+the Linux kernel.
 
 ## 1. Boot and connect
 
@@ -60,9 +82,10 @@ mounted disk:
 xenz pkg --install <category/package> --root=/mnt/xenzmil
 ```
 
-The native binutils, glibc, and GCC recipes are present, but the bootstrap
-stage runner for building them from the seed compiler is not ready yet. The
-package list also still needs the complete base-system set. See `setup.md` and
+The native binutils, glibc, and GCC recipes and the bootstrap recipes are
+present. `--chroot` runs package build steps inside the target root with its
+own compiler and libraries. An automatic command for the full native
+bootstrap sequence is not ready yet. See `setup.md` and
 `bootstrap-packages.md` in this folder for the current limits.
 
 ## 4. Write the filesystem table and boot files

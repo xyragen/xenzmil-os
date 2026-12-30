@@ -41,7 +41,8 @@ The current checkout has recipes for:
   `sys-devel/llvm`, `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`,
   `sys-devel/ninja`, `sys-devel/patch`, `sys-devel/pkgconf`, `sys-devel/texinfo`,
   plus the native toolchain recipes `sys-devel/binutils`, `sys-devel/gcc`,
-  and `sys-libs/glibc`
+  and `sys-libs/glibc`, and the bootstrap recipes
+  `sys-devel/binutils-bootstrap` and `sys-devel/gcc-bootstrap`
 - `net-misc/curl`, `sys-boot/grub`, `sys-kernel/linux`,
   `sys-kernel/linux-firmware`, `sys-kernel/linux-headers`,
   `sys-kernel/wireless-regdb`
@@ -80,22 +81,33 @@ cannot compile the first GCC without an existing compiler. Build the target
 toolchain from Xenz recipes, then switch package builds to the target's native
 compiler.
 
-A clean bootstrap from the seed compiler still needs the stage-one pieces:
+The stage-one bootstrap recipes are also present:
 
-- `sys-devel/binutils-bootstrap`, built with the ISO compiler and installed
-  into the bootstrap build root
-- `sys-devel/gcc-bootstrap`, configured as a stage-one compiler without target
-  libc headers
-- `sys-kernel/linux-headers`, installed into the target sysroot
-- `sys-libs/glibc`, built with the stage-one compiler and Linux headers
-- `sys-devel/binutils` and `sys-devel/gcc`, the final native target tools
+- `sys-devel/binutils-bootstrap` builds the assembler, linker, and binary tools
+  with the seed compiler
+- `sys-devel/gcc-bootstrap` builds a C-only stage-one compiler without target
+  libc headers and with libgcc only
 
-The bootstrap compiler paths belong in package-specific toolchain overrides
-for the two `*-bootstrap` recipes. The final recipes must use the compiler
-from the target build root. The Xenz package builder still needs to provide
-the stage ordering and isolated sysroot handling before this sequence can run
-from a clean root. The final binutils, glibc, and GCC recipes do not replace
-that bootstrap stage runner yet.
+The Xenz package builder runs build and install steps on the host by default.
+With `xenz pkg --install <package> --root=<path> --chroot`, the build and
+install steps run inside a chroot of the target root with a private mount
+namespace, so the target root's own compiler, libraries, and headers are used.
+The sequence from a clean root is:
+
+1. With the live seed compiler, install the base tools and `linux-headers`
+   into the target root with host builds.
+2. Install `sys-devel/binutils-bootstrap` and `sys-devel/gcc-bootstrap` into the
+   target root. Both use package-specific toolchain overrides in the
+   configuration when the default compiler is not the seed compiler.
+3. Install `sys-libs/glibc` with `--chroot`. The stage-one compiler in the
+   target root builds glibc against the target kernel headers.
+4. Install `sys-devel/binutils` and `sys-devel/gcc` with `--chroot`. The
+   final tools replace the bootstrap ones in the target root.
+
+The dependency resolver orders the recipes, and `--chroot` gives isolated
+sysroot builds. An automatic command that runs this whole bootstrap sequence
+in one step is still missing. The final binutils, glibc, and GCC recipes do
+not replace that bootstrap stage runner yet.
 
 ## Base commands and archive support
 
@@ -134,8 +146,9 @@ packages as the specs require.
 Use this dependency order for the first usable base:
 
 1. Build `binutils-bootstrap` and `gcc-bootstrap` with the ISO seed compiler;
-   install Linux headers and build glibc with the stage-one compiler. The
-   bootstrap stage recipes and isolated sysroot handling are still missing.
+   install Linux headers and build glibc with the stage-one compiler using
+   `--chroot`. The bootstrap recipes and isolated build chroot exist; an
+   automatic command for the full sequence is still missing.
 2. Build the final `sys-devel/binutils` and `sys-devel/gcc`, then make, Meson,
    Ninja, CMake, and the Autotools support tools.
 3. Build zlib, zstd, xz, bzip2, ncurses, readline, OpenSSL, libffi, libcap,
@@ -147,8 +160,7 @@ Use this dependency order for the first usable base:
 
 The current Xenz command builds and installs the existing recipes into a target
 root with a staged `DESTDIR`, and the live ISO uses that path for its base
-userland. The final binutils, glibc, and GCC recipes are present, but the
-bootstrap stage recipes, isolated build chroots, and the native bootstrap
-runner still need to be implemented. Do not use this list as a claim that a
-fresh target system can already be built from the seed compiler; it is the
-inventory needed to complete that path.
+userland. The final toolchain recipes, the bootstrap stage recipes, and the
+chroot build mode are present. An automatic command that runs the whole
+bootstrap sequence and switches the configuration to the native compiler is
+still missing.

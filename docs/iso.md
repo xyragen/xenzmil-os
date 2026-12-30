@@ -81,10 +81,14 @@ The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,
 Lua, tar, the C++ runtime, and the seed toolchain runtime still come from
 Buildroot. The package index and source recipes are present, but there
 are no prebuilt Xenz binary archives. Xenz can build and install recipes into a
-target root. The native binutils, glibc, and GCC recipes are present, but the
-bootstrap stage runner that builds them from the seed compiler, isolated build
-chroots, generation based kernel and GRUB integration, and the self-hosting
-installer are not ready yet.
+target root, recipes in `[repos].local_overlay` override target root recipes,
+`--chroot` runs package build steps inside the target root, and `xenz gen
+--create` snapshots the installed state with deduplicated content. The native
+binutils, glibc, and GCC recipes and the `sys-devel/binutils-bootstrap` and
+`sys-devel/gcc-bootstrap` recipes are present. The rootfs overlay installs
+`/usr/bin/xenz-install` for an automated disk install. Still missing: an
+automatic command for the full native bootstrap sequence, alternative init
+switching, and generation based kernel and GRUB menu updates.
 
 Build prerequisites include the Buildroot host tools, CMake, GNU C and C++
 compilers, Lua, Git, rsync, and the sibling `xenz-util`, `xenz-pkg-repo`,

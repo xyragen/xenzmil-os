@@ -1,0 +1,361 @@
+#!/bin/sh
+# Copyright (C) 2026 Xyragen
+# Proprietary Software
+# All Rights Reserved.
+#
+# Use of this software is permitted only as authorized
+# under an applicable license agreement.
+#
+# Unauthorized copying, modification, or redistribution
+# of the source code is prohibited.
+
+set -eu
+
+usage() {
+	cat <<'EOF'
+usage: xenz-install --disk <device> [options]
+
+Install XenzmilOS from the live image to a disk.
+
+Options:
+  --disk <device>       target block device, for example /dev/vda (required)
+  --boot <mode>         uefi or bios (default: uefi)
+  --root <path>         mount point for the new root (default: /mnt/xenzmil)
+  --esp-size <size>     EFI system partition size (default: 512M)
+  --hostname <name>     host name for the installed system (default: xenzmil)
+  --root-password <pw>  root password; empty sets no password (default: empty)
+  --yes                 do not ask for confirmation before erasing the disk
+  --help                show this help
+EOF
+}
+
+die() {
+	echo "xenz-install: $*" >&2
+	exit 1
+}
+
+disk=
+boot_mode=uefi
+target=/mnt/xenzmil
+esp_size=512M
+hostname=xenzmil
+root_password=
+assume_yes=0
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--disk)
+		[ $# -ge 2 ] || die "--disk requires a device"
+		disk=$2
+		shift 2
+		;;
+	--disk=*)
+		disk=${1#--disk=}
+		shift
+		;;
+	--boot)
+		[ $# -ge 2 ] || die "--boot requires a mode"
+		boot_mode=$2
+		shift 2
+		;;
+	--boot=*)
+		boot_mode=${1#--boot=}
+		shift
+		;;
+	--root)
+		[ $# -ge 2 ] || die "--root requires a path"
+		target=$2
+		shift 2
+		;;
+	--root=*)
+		target=${1#--root=}
+		shift
+		;;
+	--esp-size)
+		[ $# -ge 2 ] || die "--esp-size requires a size"
+		esp_size=$2
+		shift 2
+		;;
+	--esp-size=*)
+		esp_size=${1#--esp-size=}
+		shift
+		;;
+	--hostname)
+		[ $# -ge 2 ] || die "--hostname requires a name"
+		hostname=$2
+		shift 2
+		;;
+	--hostname=*)
+		hostname=${1#--hostname=}
+		shift
+		;;
+	--root-password)
+		[ $# -ge 2 ] || die "--root-password requires a value"
+		root_password=$2
+		shift 2
+		;;
+	--root-password=*)
+		root_password=${1#--root-password=}
+		shift
+		;;
+	--yes)
+		assume_yes=1
+		shift
+		;;
+	--help | -h)
+		usage
+		exit 0
+		;;
+	*)
+		echo "xenz-install: unknown option: $1" >&2
+		usage >&2
+		exit 2
+		;;
+	esac
+done
+
+[ -n "$disk" ] || { usage >&2; exit 2; }
+case "$boot_mode" in
+uefi | bios) ;;
+*) die "--boot must be uefi or bios" ;;
+esac
+case "$target" in
+/*) ;;
+*) die "--root must be an absolute path" ;;
+esac
+[ -b "$disk" ] || die "not a block device: $disk"
+[ "$(id -u)" -eq 0 ] || die "must run as root"
+
+for command_name in sgdisk mkfs.vfat mkfs.ext4 mount umount xenz chroot cp blkid \
+	partprobe grub-install; do
+	command -v "$command_name" >/dev/null 2>&1 || die "missing command: $command_name"
+done
+[ -f /var/db/xenz/index/index.yml ] || die "missing package index: /var/db/xenz/index/index.yml"
+[ -d /var/cache/xenz/pkgs ] || die "missing package recipes: /var/cache/xenz/pkgs"
+[ -x /usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-gcc.br_real ] ||
+	die "missing seed compiler under /usr/libexec/xenz/bootstrap/host"
+
+if [ "$assume_yes" -ne 1 ]; then
+	printf 'This will erase all data on %s. Type YES to continue: ' "$disk"
+	read -r answer
+	[ "$answer" = "YES" ] || die "aborted"
+fi
+
+partition_name() {
+	base=$1
+	number=$2
+	case "$base" in
+	*[0-9]) printf '%sp%s\n' "$base" "$number" ;;
+	*) printf '%s%s\n' "$base" "$number" ;;
+	esac
+}
+
+if [ "$boot_mode" = "uefi" ]; then
+	esp_partition=$(partition_name "$disk" 1)
+	root_partition=$(partition_name "$disk" 2)
+	sgdisk --clear "$disk"
+	sgdisk --new="1:0:+$esp_size" --typecode=1:ef00 --change-name=1:EFI "$disk"
+	sgdisk --new=2:0:0 --typecode=2:8300 --change-name=2:xenzmil-root "$disk"
+else
+	esp_partition=
+	root_partition=$(partition_name "$disk" 2)
+	sgdisk --clear "$disk"
+	sgdisk --new=1:0:+2M --typecode=1:ef02 --change-name=1:BIOS-boot "$disk"
+	sgdisk --new=2:0:0 --typecode=2:8300 --change-name=2:xenzmil-root "$disk"
+fi
+partprobe "$disk" || true
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+	[ -b "$root_partition" ] && break
+	sleep 1
+done
+[ -b "$root_partition" ] || die "root partition not found: $root_partition"
+if [ "$boot_mode" = "uefi" ]; then
+	[ -b "$esp_partition" ] || die "EFI partition not found: $esp_partition"
+	mkfs.vfat -F 32 -n EFI "$esp_partition" >/dev/null
+fi
+mkfs.ext4 -F -L xenzmil-root "$root_partition" >/dev/null
+
+mkdir -p "$target"
+mount "$root_partition" "$target"
+if [ "$boot_mode" = "uefi" ]; then
+	mkdir -p "$target/boot/efi"
+	mount "$esp_partition" "$target/boot/efi"
+fi
+
+cleanup() {
+	for mount_point in dev proc sys; do
+		if mountpoint -q "$target/$mount_point" 2>/dev/null; then
+			umount "$target/$mount_point" || true
+		fi
+	done
+	if mountpoint -q "$target/boot/efi" 2>/dev/null; then
+		umount "$target/boot/efi" || true
+	fi
+	if mountpoint -q "$target" 2>/dev/null; then
+		umount "$target" || true
+	fi
+}
+trap cleanup EXIT INT TERM
+
+# Seed the target root with the live index, recipes, provided markers, and
+# packagepatch tool so xenz can build packages into the new root.
+mkdir -p "$target/var/db/xenz/pkgs" "$target/var/db/xenz/index" \
+	"$target/var/db/xenz/provided" "$target/boot/grub" "$target/etc/xenzmil"
+cp -a /var/cache/xenz/pkgs/. "$target/var/db/xenz/pkgs/"
+rm -f "$target/var/db/xenz/pkgs/index.yml"
+cp -a /var/db/xenz/index/index.yml "$target/var/db/xenz/index/index.yml"
+if [ -d /var/db/xenz/provided ]; then
+	cp -a /var/db/xenz/provided/. "$target/var/db/xenz/provided/"
+fi
+mkdir -p "$target/usr/libexec/packagepatch"
+cp -a /usr/bin/packagepatch "$target/usr/bin/packagepatch"
+cp -a /usr/libexec/packagepatch/. "$target/usr/libexec/packagepatch/"
+mkdir -p "$target/usr/libexec/xenz"
+cp -a /usr/libexec/xenz/bootstrap "$target/usr/libexec/xenz/bootstrap"
+if [ -f /etc/xenzmil/xenzmil.conf ]; then
+	sed "s/^hostname = .*/hostname = \"$hostname\"/" /etc/xenzmil/xenzmil.conf \
+		> "$target/etc/xenzmil/xenzmil.conf"
+fi
+
+live_config=${XENZ_CONFIG:-/etc/xenzmil/xenzmil.conf}
+export XENZ_CONFIG=$live_config
+
+packages="
+sys-libs/zlib
+sys-libs/xz
+sys-libs/zstd
+sys-libs/bzip2
+sys-libs/ncurses
+sys-libs/readline
+sys-libs/libffi
+sys-libs/libuuid
+sys-libs/libcap
+sys-libs/gdbm
+sys-libs/sqlite
+sys-libs/attr
+sys-libs/acl
+sys-libs/libxcrypt
+sys-libs/openssl
+sys-libs/pam
+sys-libs/libyaml
+sys-libs/popt
+dev-libs/libnl
+sys-devel/make
+sys-devel/m4
+sys-devel/autoconf
+sys-devel/automake
+sys-devel/flex
+sys-devel/bison
+sys-devel/patch
+sys-devel/texinfo
+sys-devel/libtool
+sys-devel/gettext
+sys-kernel/linux-headers
+sys-kernel/linux
+sys-kernel/wireless-regdb
+sys-apps/dash
+sys-apps/bash
+sys-apps/coreutils
+sys-apps/gawk
+sys-apps/zstd
+sys-apps/file
+sys-apps/less
+sys-apps/kbd
+sys-apps/kmod
+sys-apps/dracut
+sys-apps/procps
+sys-apps/gzip
+sys-apps/tar
+sys-apps/grep
+sys-apps/sed
+sys-apps/diffutils
+sys-apps/findutils
+sys-apps/which
+sys-apps/util-linux
+sys-apps/nano
+sys-apps/gptfdisk
+sys-apps/parted
+sys-apps/shadow
+sys-apps/eudev
+net-misc/curl
+dev-vcs/git
+sys-boot/grub
+sys-apps/e2fsprogs
+sys-apps/dosfstools
+sys-apps/iproute2
+sys-apps/dhcpcd
+sys-apps/iputils
+sys-apps/wpa_supplicant
+sys-apps/ca-certificates
+sys-apps/openrc
+sys-apps/xenz
+dev-lang/lua
+dev-lang/perl
+dev-lang/python
+sys-devel/meson
+sys-devel/ninja
+sys-devel/pkgconf
+"
+
+for package_id in $packages; do
+	xenz pkg --install "$package_id" --root="$target"
+done
+
+kernel_release=
+for release_dir in "$target"/usr/lib/modules/*; do
+	if [ -f "$release_dir/vmlinuz" ]; then
+		kernel_release=$(basename -- "$release_dir")
+		break
+	fi
+done
+[ -n "$kernel_release" ] || die "installed kernel image not found under $target/usr/lib/modules"
+install -Dm644 "$target/usr/lib/modules/$kernel_release/vmlinuz" "$target/boot/vmlinuz-linux"
+
+root_uuid=$(blkid -s UUID -o value "$root_partition")
+[ -n "$root_uuid" ] || die "cannot read root filesystem UUID"
+{
+	printf '/dev/disk/by-uuid/%s  /          ext4  defaults  0 1\n' "$root_uuid"
+	if [ "$boot_mode" = "uefi" ]; then
+		esp_uuid=$(blkid -s UUID -o value "$esp_partition")
+		[ -n "$esp_uuid" ] || die "cannot read EFI filesystem UUID"
+		printf '/dev/disk/by-uuid/%s  /boot/efi  vfat  defaults  0 2\n' "$esp_uuid"
+	fi
+} > "$target/etc/fstab"
+printf '%s\n' "$hostname" > "$target/etc/hostname"
+
+for mount_point in dev proc sys; do
+	mkdir -p "$target/$mount_point"
+	mount --bind "/$mount_point" "$target/$mount_point"
+done
+
+chroot "$target" /bin/sh -c "dracut --force --kver '$kernel_release' /boot/initramfs-linux.img"
+[ -s "$target/boot/initramfs-linux.img" ] || die "dracut did not write /boot/initramfs-linux.img"
+
+if [ "$boot_mode" = "uefi" ]; then
+	chroot "$target" grub-install --target=x86_64-efi --efi-directory=/boot/efi \
+		--bootloader-id=XenzmilOS --no-nvram
+	mkdir -p "$target/boot/efi/EFI/BOOT"
+	cp "$target/boot/efi/EFI/XenzmilOS/grubx64.efi" \
+		"$target/boot/efi/EFI/BOOT/BOOTX64.EFI"
+else
+	chroot "$target" grub-install --target=i386-pc --boot-directory=/boot "$disk"
+fi
+cat > "$target/boot/grub/grub.cfg" <<EOF
+set default=0
+set timeout=3
+menuentry "XenzmilOS" {
+    linux /boot/vmlinuz-linux root=UUID=$root_uuid rw
+    initrd /boot/initramfs-linux.img
+}
+EOF
+
+chroot "$target" /bin/sh -c '
+	rc-update add udev sysinit
+	rc-update add dhcpcd default
+	rc-update add agetty.tty1 default
+	rc-update add agetty.ttyS0 default
+'
+printf 'root:%s\n' "$root_password" | chroot "$target" chpasswd
+
+echo "Installed XenzmilOS to $disk (root=$root_uuid, boot=$boot_mode)."
+echo "Unmount and reboot when ready: umount -R $target"

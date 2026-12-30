@@ -103,11 +103,24 @@ recipe from source with the seed compiler, and records a manifest under
 `var/db/xenz/installed`. The live image does not contain binary package
 archives. Each package is compiled from source, so installs can take time.
 
-The native toolchain recipes are present, but the bootstrap stage runner that
-builds them from the seed compiler, the disk installer, and build chroot
-support are not ready yet. See
-[the bootstrap package checklist](bootstrap-packages.md) for the remaining
-work.
+The native toolchain recipes and the `sys-devel/binutils-bootstrap` and
+`sys-devel/gcc-bootstrap` recipes are present. Add `--chroot` to
+`xenz pkg --install` or `xenz config --rebuild` to run build and install steps
+inside a chroot of the target root, so the target root's own compiler and
+libraries are used. An automatic command that runs the whole native bootstrap
+sequence is not ready yet. See
+[the bootstrap package checklist](bootstrap-packages.md) for the stage order.
+
+The live image also has `xenz-install`, a disk installer that partitions a
+disk, installs the base package set from recipes, writes `/etc/fstab` and the
+standard boot files, generates the initramfs, and installs GRUB.
+
+```sh
+xenz-install --disk /dev/vda --boot uefi --yes
+```
+
+See [the quick install guide](quick-install.md) for the installer options and
+the manual steps.
 
 The standard boot filesystem layout is `/boot/vmlinuz-linux`,
 `/boot/initramfs-linux.img`, `/boot/grub/grub.cfg`, and the EFI system

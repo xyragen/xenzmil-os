@@ -50,6 +50,10 @@ rm -f "$build_root/usr/include/lua.h" "$build_root/usr/include/luaconf.h" \
 	"$build_root/var/db/xenz/installed/dev-lang/lua" \
 	"$build_root/var/db/xenz/build-env/dev-lang/lua"
 
+# Reinstall xorg-server after enabling glamor and DRI2/DRI3.
+rm -f "$build_root/var/db/xenz/installed/x11-base/xorg-server" \
+	"$build_root/var/db/xenz/build-env/x11-base/xorg-server"
+
 # Reinstall libdrm after enabling Intel and VMware DRM support.
 rm -f "$build_root/var/db/xenz/installed/sys-libs/libdrm" \
 	"$build_root/var/db/xenz/build-env/sys-libs/libdrm"

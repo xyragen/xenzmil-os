@@ -331,7 +331,6 @@ x11-libs/libpciaccess
 x11-libs/pixman
 x11-apps/xkbcomp
 x11-drivers/xf86-input-libinput
-x11-drivers/xf86-video-intel
 x11-drivers/xf86-video-amdgpu
 x11-drivers/xf86-video-nouveau
 x11-drivers/xf86-video-vmware

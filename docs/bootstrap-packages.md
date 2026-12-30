@@ -29,9 +29,9 @@ The current checkout has recipes for:
   `sys-apps/dash`, `sys-apps/diffutils`, `sys-apps/dbus`, `sys-apps/dhcpcd`,
   `sys-apps/dosfstools`, `sys-apps/dracut`, `sys-apps/e2fsprogs`,
   `sys-apps/elogind`, `sys-apps/eudev`, `sys-apps/file`, `sys-apps/findutils`, `sys-apps/gawk`,
-  `sys-apps/grep`,
+  `sys-apps/gptfdisk`, `sys-apps/grep`,
   `sys-apps/gzip`, `sys-apps/hwdata`, `sys-apps/iproute2`, `sys-apps/iputils`, `sys-apps/kbd`,
-  `sys-apps/kmod`, `sys-apps/less`, `sys-apps/openrc`,
+  `sys-apps/kmod`, `sys-apps/less`, `sys-apps/nano`, `sys-apps/openrc`, `sys-apps/parted`,
   `sys-apps/procps`, `sys-apps/seatd`, `sys-apps/sed`, `sys-apps/shadow`, `sys-apps/tar`,
   `sys-apps/util-linux`, `sys-apps/which`, `sys-apps/wpa_supplicant`,
   `sys-apps/xenz`, `sys-apps/zstd`
@@ -46,7 +46,7 @@ The current checkout has recipes for:
   `sys-libs/gdbm`, `sys-libs/gmp`, `sys-libs/isl`, `sys-libs/libcap`,
   `sys-libs/libdrm`, `sys-libs/libffi`, `sys-libs/libuuid`, `sys-libs/libxcrypt`,
   `sys-libs/libyaml`, `sys-libs/mpc`, `sys-libs/mpfr`, `sys-libs/ncurses`,
-  `sys-libs/openssl`, `sys-libs/pam`, `sys-libs/readline`, `sys-libs/sqlite`,
+  `sys-libs/openssl`, `sys-libs/pam`, `sys-libs/popt`, `sys-libs/readline`, `sys-libs/sqlite`,
   `sys-libs/xz`, `sys-libs/zlib`, and `sys-libs/zstd`.
 
 These are source recipes, not binary packages. The live ISO builds these

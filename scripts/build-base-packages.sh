@@ -154,6 +154,7 @@ sys-libs/libxcrypt
 sys-libs/openssl
 sys-libs/pam
 sys-libs/libyaml
+sys-libs/popt
 dev-libs/libnl
 sys-devel/make
 sys-devel/m4
@@ -196,6 +197,9 @@ sys-apps/diffutils
 sys-apps/findutils
 sys-apps/which
 sys-apps/util-linux
+sys-apps/nano
+sys-apps/gptfdisk
+sys-apps/parted
 sys-apps/shadow
 sys-apps/eudev
 net-misc/curl

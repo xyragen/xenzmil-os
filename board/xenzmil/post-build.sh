@@ -141,6 +141,16 @@ fi
 if [ -f "$target_dir/etc/shadow" ] && ! grep -q '^dhcpcd:' "$target_dir/etc/shadow"; then
 	printf 'dhcpcd:*:::::::\n' >> "$target_dir/etc/shadow"
 fi
+if ! grep -q '^shadow:' "$target_dir/etc/passwd"; then
+	printf 'shadow:x:42:42:Shadow utilities:/var/lib/shadow:/bin/false\n' \
+		>> "$target_dir/etc/passwd"
+fi
+if ! grep -q '^shadow:' "$target_dir/etc/group"; then
+	printf 'shadow:x:42:\n' >> "$target_dir/etc/group"
+fi
+if [ -f "$target_dir/etc/shadow" ] && ! grep -q '^shadow:' "$target_dir/etc/shadow"; then
+	printf 'shadow:*:::::::\n' >> "$target_dir/etc/shadow"
+fi
 # Expose the seed compiler's binutils tools under their common names so
 # recipes that call ranlib or ld directly can build packages in the image.
 for tool in ar as ld nm objcopy objdump ranlib readelf strip; do

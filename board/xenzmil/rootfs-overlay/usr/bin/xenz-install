@@ -130,7 +130,8 @@ for command_name in sgdisk mkfs.vfat mkfs.ext4 mount umount xenz chroot cp blkid
 	partprobe grub-install; do
 	command -v "$command_name" >/dev/null 2>&1 || die "missing command: $command_name"
 done
-[ -f /var/db/xenz/index/index.yml ] || die "missing package index: /var/db/xenz/index/index.yml"
+[ -f /var/db/xenz/index/index.yml ] || [ -f /var/cache/xenz/pkgs/index.yml ] ||
+	die "missing package index: /var/db/xenz/index/index.yml or /var/cache/xenz/pkgs/index.yml"
 [ -d /var/cache/xenz/pkgs ] || die "missing package recipes: /var/cache/xenz/pkgs"
 [ -x /usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-gcc.br_real ] ||
 	die "missing seed compiler under /usr/libexec/xenz/bootstrap/host"
@@ -207,7 +208,23 @@ cp -a /var/cache/xenz/pkgs/. "$target/var/cache/xenz/pkgs/"
 if [ -d /var/db/xenz/provided ]; then
 	cp -a /var/db/xenz/provided/. "$target/var/db/xenz/provided/"
 fi
-mkdir -p "$target/usr/libexec/packagepatch"
+# Build tools are supplied by the live host while the installer runs. Mark
+# them provided so dependency cycles between them do not block early packages;
+# each package still installs as a top-level request below and removes its
+# temporary marker.
+for package_id in dev-lang/perl dev-lang/python dev-vcs/git net-misc/curl \
+	sys-apps/bash sys-apps/coreutils sys-apps/grep sys-apps/sed \
+	sys-devel/autoconf sys-devel/automake sys-devel/bison sys-devel/flex \
+	sys-devel/gettext sys-devel/libtool sys-devel/m4 sys-devel/make \
+	sys-devel/meson sys-devel/ninja sys-devel/patch sys-devel/pkgconf \
+	sys-devel/texinfo; do
+	category=${package_id%%/*}
+	name=${package_id#*/}
+	mkdir -p "$target/var/db/xenz/provided/$category"
+	printf 'provided by the live build host during disk install\n' \
+		> "$target/var/db/xenz/provided/$category/$name"
+done
+mkdir -p "$target/usr/bin" "$target/usr/libexec/packagepatch"
 cp -a /usr/bin/packagepatch "$target/usr/bin/packagepatch"
 cp -a /usr/libexec/packagepatch/. "$target/usr/libexec/packagepatch/"
 mkdir -p "$target/usr/libexec/xenz"
@@ -435,11 +452,17 @@ fi
 cat > "$target/boot/grub/grub.cfg" <<EOF
 set default=0
 set timeout=3
+search --no-floppy --fs-uuid --set=root $root_uuid
 menuentry "XenzmilOS" {
     linux /boot/vmlinuz-linux root=UUID=$root_uuid rw
     initrd /boot/initramfs-linux.img
 }
 EOF
+if [ "$boot_mode" = "uefi" ]; then
+	mkdir -p "$target/boot/efi/EFI/BOOT" "$target/boot/efi/EFI/XenzmilOS"
+	cp "$target/boot/grub/grub.cfg" "$target/boot/efi/EFI/BOOT/grub.cfg"
+	cp "$target/boot/grub/grub.cfg" "$target/boot/efi/EFI/XenzmilOS/grub.cfg"
+fi
 
 chroot "$target" /bin/sh -c '
 	rc-update add udev sysinit

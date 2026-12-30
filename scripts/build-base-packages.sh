@@ -66,6 +66,10 @@ rm -f "$build_root/var/db/xenz/installed/dev-libs/glibmm" \
 rm -f "$build_root/var/db/xenz/installed/dev-libs/spdlog" \
 	"$build_root/var/db/xenz/build-env/dev-libs/spdlog"
 
+# Reinstall LLVM after enabling the AMDGPU target for Mesa.
+rm -f "$build_root/var/db/xenz/installed/sys-devel/llvm" \
+	"$build_root/var/db/xenz/build-env/sys-devel/llvm"
+
 # Reinstall Mesa after adding Intel, AMD, VMware and QEMU graphics drivers.
 rm -f "$build_root/var/db/xenz/installed/media-libs/mesa" \
 	"$build_root/var/db/xenz/build-env/media-libs/mesa"

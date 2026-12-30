@@ -198,12 +198,12 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # Seed the target root with the live index, recipes, provided markers, and
-# packagepatch tool so xenz can build packages into the new root.
-mkdir -p "$target/var/db/xenz/pkgs" "$target/var/db/xenz/index" \
-	"$target/var/db/xenz/provided" "$target/boot/grub" "$target/etc/xenzmil"
-cp -a /var/cache/xenz/pkgs/. "$target/var/db/xenz/pkgs/"
-rm -f "$target/var/db/xenz/pkgs/index.yml"
-cp -a /var/db/xenz/index/index.yml "$target/var/db/xenz/index/index.yml"
+# packagepatch tool so xenz can build packages into the new root. Keep the
+# offline snapshot under /var/cache/xenz so `xenz sync` can clone the upstream
+# repositories into /var/db/xenz on the installed system.
+mkdir -p "$target/var/cache/xenz/pkgs" "$target/var/db/xenz/provided" \
+	"$target/boot/grub" "$target/etc/xenzmil"
+cp -a /var/cache/xenz/pkgs/. "$target/var/cache/xenz/pkgs/"
 if [ -d /var/db/xenz/provided ]; then
 	cp -a /var/db/xenz/provided/. "$target/var/db/xenz/provided/"
 fi
@@ -212,9 +212,35 @@ cp -a /usr/bin/packagepatch "$target/usr/bin/packagepatch"
 cp -a /usr/libexec/packagepatch/. "$target/usr/libexec/packagepatch/"
 mkdir -p "$target/usr/libexec/xenz"
 cp -a /usr/libexec/xenz/bootstrap "$target/usr/libexec/xenz/bootstrap"
-if [ -f /etc/xenzmil/xenzmil.conf ]; then
-	sed "s/^hostname = .*/hostname = \"$hostname\"/" /etc/xenzmil/xenzmil.conf \
-		> "$target/etc/xenzmil/xenzmil.conf"
+
+# Build the merged-/usr layout and expose the seed toolchain's headers and
+# runtime libraries so packages built by xenz run on the new root.
+mkdir -p "$target/usr/bin" "$target/usr/sbin" "$target/usr/lib"
+ln -sfn usr/bin "$target/bin"
+ln -sfn usr/sbin "$target/sbin"
+ln -sfn usr/lib "$target/lib"
+ln -sfn lib "$target/lib64"
+ln -sfn lib "$target/usr/lib64"
+bootstrap_sysroot=$target/usr/libexec/xenz/bootstrap/host/x86_64-buildroot-linux-gnu/sysroot
+if [ -d "$bootstrap_sysroot/usr/include" ]; then
+	mkdir -p "$target/usr/include"
+	cp -a "$bootstrap_sysroot/usr/include/." "$target/usr/include/"
+fi
+if [ -d "$bootstrap_sysroot/lib" ]; then
+	cp -a "$bootstrap_sysroot/lib/." "$target/usr/lib/"
+fi
+for library in "$bootstrap_sysroot"/usr/lib/libstdc++.so.6*; do
+	[ -e "$library" ] || continue
+	cp -a "$library" "$target/usr/lib/"
+done
+if [ -f /etc/nsswitch.conf ]; then
+	install -Dm644 /etc/nsswitch.conf "$target/etc/nsswitch.conf"
+fi
+if [ -f /etc/ld.so.conf ]; then
+	install -Dm644 /etc/ld.so.conf "$target/etc/ld.so.conf"
+fi
+if [ -f /etc/ld.so.cache ]; then
+	install -Dm644 /etc/ld.so.cache "$target/etc/ld.so.cache"
 fi
 
 live_config=${XENZ_CONFIG:-/etc/xenzmil/xenzmil.conf}
@@ -300,6 +326,72 @@ sys-devel/pkgconf
 for package_id in $packages; do
 	xenz pkg --install "$package_id" --root="$target"
 done
+
+ln -sfn dash "$target/usr/bin/sh"
+# Copy the live account, PAM, console, and service configuration files into
+# the installed root. The package recipes do not install these base files.
+for file in passwd group shells securetty issue profile; do
+	if [ -f "/etc/$file" ]; then
+		install -Dm644 "/etc/$file" "$target/etc/$file"
+	fi
+done
+for file in shadow gshadow; do
+	if [ -f "/etc/$file" ]; then
+		install -Dm600 "/etc/$file" "$target/etc/$file"
+	fi
+done
+if [ -d /etc/profile.d ]; then
+	mkdir -p "$target/etc/profile.d"
+	cp -a /etc/profile.d/. "$target/etc/profile.d/"
+fi
+if [ -d /etc/pam.d ]; then
+	mkdir -p "$target/etc/pam.d"
+	cp -a /etc/pam.d/. "$target/etc/pam.d/"
+fi
+mkdir -p "$target/etc/conf.d" "$target/etc/init.d"
+for file in agetty agetty.tty1 agetty.ttyS0; do
+	if [ -f "/etc/conf.d/$file" ]; then
+		install -Dm644 "/etc/conf.d/$file" "$target/etc/conf.d/$file"
+	fi
+done
+for service in udev dhcpcd; do
+	if [ -f "/etc/init.d/$service" ]; then
+		install -Dm755 "/etc/init.d/$service" "$target/etc/init.d/$service"
+	fi
+done
+if [ -f /etc/xenzmil/xenzmil.conf ]; then
+	sed "s/^hostname = .*/hostname = \"$hostname\"/" /etc/xenzmil/xenzmil.conf \
+		> "$target/etc/xenzmil/xenzmil.conf"
+fi
+if ! grep -q '^dhcpcd:' "$target/etc/passwd"; then
+	printf 'dhcpcd:x:101:101:DHCP client:/var/lib/dhcpcd:/bin/false\n' \
+		>> "$target/etc/passwd"
+fi
+if ! grep -q '^dhcpcd:' "$target/etc/group"; then
+	printf 'dhcpcd:x:101:\n' >> "$target/etc/group"
+fi
+if [ -f "$target/etc/shadow" ] && ! grep -q '^dhcpcd:' "$target/etc/shadow"; then
+	printf 'dhcpcd:*:::::::\n' >> "$target/etc/shadow"
+fi
+for tool in ar as ld nm objcopy objdump ranlib readelf strip; do
+	if [ -x "$target/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-$tool" ]; then
+		ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-$tool" \
+			"$target/usr/bin/$tool"
+	fi
+done
+if [ -x /usr/bin/getconf ]; then
+	install -Dm755 /usr/bin/getconf "$target/usr/bin/getconf"
+fi
+if [ -x /usr/bin/busybox ] && [ ! -e "$target/usr/bin/cpio" ]; then
+	install -Dm755 /usr/bin/busybox "$target/usr/bin/busybox"
+	ln -sfn busybox "$target/usr/bin/cpio"
+fi
+mkdir -p "$target/dev" "$target/proc" "$target/sys" "$target/run" \
+	"$target/tmp" "$target/root" "$target/home" "$target/mnt" \
+	"$target/opt" "$target/srv" "$target/usr/local/bin" "$target/var/tmp"
+chmod 1777 "$target/tmp" "$target/var/tmp"
+chmod 700 "$target/root"
+ln -sfn ../proc/self/mounts "$target/etc/mtab"
 
 kernel_release=
 for release_dir in "$target"/usr/lib/modules/*; do

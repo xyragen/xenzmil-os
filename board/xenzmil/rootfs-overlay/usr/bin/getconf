@@ -1,0 +1,51 @@
+#!/bin/sh
+# Copyright (C) 2026 Xyragen
+# Proprietary Software
+# All Rights Reserved.
+#
+# Use of this software is permitted only as authorized
+# under an applicable license agreement.
+#
+# Unauthorized copying, modification, or redistribution
+# of the source code is prohibited.
+
+# Minimal getconf helper for the live and installed environments. The glibc
+# getconf program is not part of the base package set, but recipes and build
+# systems query common limits and the online CPU count.
+case "${1:-}" in
+	_NPROCESSORS_ONLN | _NPROCESSORS_CONF)
+		if [ -r /proc/cpuinfo ]; then
+			count=$(grep -c '^processor' /proc/cpuinfo 2>/dev/null || echo 1)
+			[ "$count" -gt 0 ] 2>/dev/null || count=1
+			echo "$count"
+		else
+			echo 1
+		fi
+		;;
+	LONG_BIT | WORD_BIT)
+		echo 64
+		;;
+	PAGESIZE | PAGE_SIZE)
+		echo 4096
+		;;
+	ARG_MAX)
+		echo 2097152
+		;;
+	PATH_MAX)
+		echo 4096
+		;;
+	NAME_MAX)
+		echo 255
+		;;
+	CHILD_MAX | OPEN_MAX)
+		echo 1024
+		;;
+	*)
+		if [ $# -eq 0 ]; then
+			echo "usage: getconf [name [pathname]]" >&2
+			exit 2
+		fi
+		echo "getconf: unsupported variable: $1" >&2
+		exit 1
+		;;
+esac

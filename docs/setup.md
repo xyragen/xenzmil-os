@@ -53,18 +53,19 @@ rc-service dhcpcd start
 ## 5. Sync the repositories
 
 The live configuration is `/etc/xenzmil/xenzmil.conf`. It points `xenz` at the
-mainline index and package repositories. Copy the repositories under
-`/var/db/xenz` to your disk first, because `/` is a RAM overlay and changes
-are lost on reboot. On the live image, `/var/db/xenz/pkgs` and
-`/var/db/xenz/index` already contain the recipe and index snapshot from the
-ISO. To update them from upstream:
+mainline index and package repositories. The ISO ships an offline recipe and
+index snapshot in `/var/cache/xenz/pkgs`; `xenz pkg` uses it until the first
+sync. Copy repositories you want to keep under `/var/db/xenz` to your disk
+first, because `/` is a RAM overlay unless you boot with an
+`xenzmil-persist` disk. To clone or update them from upstream:
 
 ```sh
 xenz sync
 ```
 
-`xenz sync` uses `git pull --ff-only`. It stops when a checkout has local
-changes.
+`xenz sync` clones missing repositories into `/var/db/xenz/index` and
+`/var/db/xenz/pkgs`, then uses `git pull --ff-only` on existing clones. It
+stops when a checkout has local changes.
 
 ## 6. Work with packages
 
@@ -98,10 +99,12 @@ xenz pkg --remove <category/package>
 xenz pkg --install sys-apps/less --root=/mnt/xenzmil
 ```
 
-Install reads `var/db/xenz/index/index.yml` under the target root, builds each
-recipe from source with the seed compiler, and records a manifest under
-`var/db/xenz/installed`. The live image does not contain binary package
-archives. Each package is compiled from source, so installs can take time.
+Install reads `var/db/xenz/index/index.yml` under the target root when it
+exists, otherwise the configured offline index under
+`/var/cache/xenz/pkgs`. It builds each recipe from source with the seed
+compiler and records a manifest under `var/db/xenz/installed`. The live image
+does not contain binary package archives. Each package is compiled from
+source, so installs can take time.
 
 The native toolchain recipes and the `sys-devel/binutils-bootstrap` and
 `sys-devel/gcc-bootstrap` recipes are present. Add `--chroot` to

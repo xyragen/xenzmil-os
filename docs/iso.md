@@ -73,7 +73,9 @@ The ISO uses an Arch-style live layout:
 - `/x86_64/airootfs.sfs` for the live root squashfs (zstd, extreme)
 
 An ext4 filesystem labeled `xenzmil-persist` on an attached disk is used as
-the writable overlay, so live changes survive a reboot.
+the writable overlay, so live changes survive a reboot. The offline recipe
+and index snapshot is kept in `/var/cache/xenz/pkgs`; `xenz sync` clones the
+upstream repositories into `/var/db/xenz/index` and `/var/db/xenz/pkgs`.
 - `/docs/README.md`, `/docs/setup.md`, and `/docs/quick-install.md`
 
 The post-build hook keeps the full `/usr/lib/firmware` tree in the target

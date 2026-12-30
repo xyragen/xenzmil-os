@@ -19,13 +19,15 @@ system. Other options are `--root <path>`, `--esp-size <size>`, `--hostname
 it erases the disk.
 
 The installer partitions and formats the disk, mounts the new root at
-`/mnt/xenzmil`, copies the recipe index and recipes into the new root, and
-installs the base package set from source with `xenz pkg --install`. It then
-writes `/etc/fstab` and `/etc/hostname`, copies the kernel to
-`/boot/vmlinuz-linux`, runs `dracut` for `/boot/initramfs-linux.img`, installs
-GRUB, writes `/boot/grub/grub.cfg`, enables the OpenRC services, and sets the
-root password. Package builds from source can take a long time, especially
-the Linux kernel.
+`/mnt/xenzmil`, copies the offline recipe and index snapshot plus the seed
+toolchain runtime into the new root, and installs the base package set from
+source with `xenz pkg --install`. It copies the live account, PAM, console,
+and OpenRC service configuration, writes `/etc/fstab` and `/etc/hostname`,
+copies the kernel to `/boot/vmlinuz-linux`, runs `dracut` for
+`/boot/initramfs-linux.img`, installs GRUB, writes `/boot/grub/grub.cfg`,
+enables the OpenRC services, and sets the root password. The installed root
+uses Bash as its interactive root shell. Package builds from source can take
+a long time, especially the Linux kernel.
 
 ## 1. Boot and connect
 
@@ -74,9 +76,10 @@ mkdir -p /mnt/xenzmil/boot/grub
 
 ## 3. Install packages
 
-The live image stores the package recipes and index in
-`/var/cache/xenz/pkgs` and `/var/db/xenz`. Install the base packages into the
-mounted disk:
+The live image stores the package recipe and index snapshot in
+`/var/cache/xenz/pkgs`. `xenz sync` clones the upstream repositories into
+`/var/db/xenz/index` and `/var/db/xenz/pkgs`. Install the base packages into
+the mounted disk:
 
 ```sh
 xenz pkg --install <category/package> --root=/mnt/xenzmil

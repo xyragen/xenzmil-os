@@ -21,7 +21,6 @@ packagepatch_root=$workspace_root/pakpatch
 buildroot_host=$(CDPATH= cd -- "$target_dir/../host" && pwd -P)
 build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" 2>/dev/null && pwd -P || true)
 cache_dir=$target_dir/var/cache/xenz/pkgs
-db_index_dir=$target_dir/var/db/xenz/index
 bootstrap_host=$target_dir/usr/libexec/xenz/bootstrap/host
 
 for required_path in "$package_repo" "$index_repo/scripts/indexPackages.lua" \
@@ -53,7 +52,7 @@ rm -rf "$target_dir/var/db/xenz/installed" "$target_dir/var/db/xenz/build" \
 	"$target_dir/tmp/xenz"
 find "$target_dir/usr" "$target_dir/etc" -depth -type d -empty -delete 2>/dev/null || true
 
-mkdir -p "$cache_dir" "$db_index_dir" "$target_dir/usr/libexec/packagepatch"
+mkdir -p "$cache_dir" "$target_dir/usr/libexec/packagepatch"
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
 	cp -a "$category" "$cache_dir/"
@@ -78,13 +77,25 @@ done
 
 lua "$index_repo/scripts/indexPackages.lua" "$package_repo" \
 	"$cache_dir/index.yml" "$packagepatch_root"
-cp "$cache_dir/index.yml" "$db_index_dir/index.yml"
 
 "$repo_root/scripts/build-base-packages.sh"
 build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 
 rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
 	"$build_root/" "$target_dir/"
+# The build root carries recipe and index snapshots for the build. Keep the
+# live image free of them under /var/db/xenz so `xenz sync` can clone the
+# repositories into that path. The offline snapshot stays in /var/cache/xenz.
+rm -rf "$target_dir/var/db/xenz/pkgs" "$target_dir/var/db/xenz/index"
+# Build environment snapshots were recorded with build-host toolchain paths.
+# Rewrite them to the live paths and job count so `xenz config --rebuild`
+# does not rebuild every installed package on an unchanged live system.
+if [ -d "$target_dir/var/db/xenz/build-env" ]; then
+	find "$target_dir/var/db/xenz/build-env" -type f -exec sed -i \
+		-e "s#$buildroot_host/bin/x86_64-buildroot-linux-gnu-#/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-#g" \
+		-e "s#$build_root/usr#/usr#g" \
+		-e 's/^MAKEFLAGS=-j.*/MAKEFLAGS=-j2/' {} +
+fi
 # The build root also carries /etc files, so apply the board overlay again
 # after the rsync to keep the live image configuration.
 cp -a "$repo_root/board/xenzmil/rootfs-overlay/." "$target_dir/"
@@ -109,12 +120,33 @@ if [ -f "$target_dir/var/db/xenz/installed/sys-devel/llvm" ]; then
 	rm -f "$target_dir/var/db/xenz/build-env/sys-devel/llvm"
 fi
 ln -sfn dash "$target_dir/usr/bin/sh"
+# Make sure the base system account and shell files include the bash shell
+# and the dhcpcd service user.
 # Use Bash as the interactive root login shell in the live image.
 sed -i 's#^root:x:0:0:root:/root:/bin/sh$#root:x:0:0:root:/root:/bin/bash#' \
 	"$target_dir/etc/passwd"
 for login_shell in /bin/sh /bin/dash /bin/bash; do
 	if ! grep -qxF "$login_shell" "$target_dir/etc/shells" 2>/dev/null; then
 		printf '%s\n' "$login_shell" >> "$target_dir/etc/shells"
+	fi
+done
+# dhcpcd drops privileges to the dhcpcd user when it exists.
+if ! grep -q '^dhcpcd:' "$target_dir/etc/passwd"; then
+	printf 'dhcpcd:x:101:101:DHCP client:/var/lib/dhcpcd:/bin/false\n' \
+		>> "$target_dir/etc/passwd"
+fi
+if ! grep -q '^dhcpcd:' "$target_dir/etc/group"; then
+	printf 'dhcpcd:x:101:\n' >> "$target_dir/etc/group"
+fi
+if [ -f "$target_dir/etc/shadow" ] && ! grep -q '^dhcpcd:' "$target_dir/etc/shadow"; then
+	printf 'dhcpcd:*:::::::\n' >> "$target_dir/etc/shadow"
+fi
+# Expose the seed compiler's binutils tools under their common names so
+# recipes that call ranlib or ld directly can build packages in the image.
+for tool in ar as ld nm objcopy objdump ranlib readelf strip; do
+	if [ -x "$bootstrap_host/bin/x86_64-buildroot-linux-gnu-$tool" ]; then
+		ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-$tool" \
+			"$target_dir/usr/bin/$tool"
 	fi
 done
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be

@@ -40,7 +40,8 @@ OpenRC starts through the `/sbin/init` link to `openrc-init` installed by the
 to run BusyBox `getty` with the `getty` argument order. The rootfs overlay
 supplies `/etc/conf.d/agetty`, `/etc/conf.d/agetty.tty1`, and
 `/etc/conf.d/agetty.ttyS0`, and the OpenRC recipe installs getty services for
-`tty1` and `ttyS0` in the default runlevel. The overlay also supplies the PAM `system-auth` and `login` files and
+`tty1` and `ttyS0` in the default runlevel. The overlay adds an OpenRC `udev` service in
+`sysinit` and a `dhcpcd` service in `default`. The overlay also supplies the PAM `system-auth` and `login` files and
 `/etc/securetty` so root can log in on the live consoles. The overlay
 `/etc/issue` is the login banner. It tells the user to log in as `root` with
 no password. The post-build hook copies the overlay after Buildroot writes its
@@ -57,7 +58,7 @@ console. Buildroot's GRUB ISO support emits BIOS and x86-64 UEFI boot records.
 
 The ISO uses an Arch-style live layout:
 
-- `/boot/x86_64/vmlinuz-linux` and `/boot/x86_64/initramfs-linux.img`
+- `/boot/vmlinuz-linux` and `/boot/initramfs-linux.img`
 - `/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` for BIOS boot
 - `/EFI/BOOT/BOOTx64.EFI` and `/EFI/BOOT/grub.cfg` for x86-64 UEFI boot
 - `/x86_64/airootfs.sfs` for the live root squashfs (zstd, extreme)

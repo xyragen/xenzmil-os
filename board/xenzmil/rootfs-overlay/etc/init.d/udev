@@ -1,0 +1,33 @@
+#!/usr/sbin/openrc-run
+# Copyright (C) 2026 Xyragen
+# Proprietary Software
+# All Rights Reserved.
+#
+# Use of this software is permitted only as authorized
+# under an applicable license agreement.
+#
+# Unauthorized copying, modification, or redistribution
+# of the source code is prohibited.
+
+description="Udev device manager"
+
+command="/usr/sbin/udevd"
+command_args="--resolve-names=never --pidfile=/run/udev.pid"
+command_background=true
+pidfile="/run/udev.pid"
+
+depend() {
+	need devfs sysfs
+	provide udev
+	before modules
+}
+
+start_pre() {
+	checkpath --directory --mode 0755 /run/udev
+}
+
+start_post() {
+	/usr/bin/udevadm trigger --type=subsystems --action=add
+	/usr/bin/udevadm trigger --type=devices --action=add
+	/usr/bin/udevadm settle --timeout=30
+}

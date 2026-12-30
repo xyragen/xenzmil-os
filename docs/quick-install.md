@@ -2,18 +2,19 @@
 
 The live image has the tools needed to make a disk and install XenzmilOS from
 source. The automated installer is not ready yet. These steps show the manual
-flow.
+flow with the standard boot filesystem layout. The target root is
+`/mnt/xenzmil/`.
 
 ## 1. Boot and connect
 
 Boot the ISO, log in as `root` with no password, and bring up the network:
 
 ```sh
-rc-service network start
-ip addr show eth0
+rc-service dhcpcd start
+ip addr
 ```
 
-## 2. Make the disk
+## 2. Make the disk and mount the target
 
 Find the target disk:
 
@@ -21,8 +22,7 @@ Find the target disk:
 lsblk
 ```
 
-Make a GPT partition table and one root partition with the EFI system
-partition tool:
+Make a GPT partition table, an EFI system partition, and one root partition:
 
 ```sh
 sgdisk --clear /dev/vda
@@ -33,14 +33,21 @@ partprobe /dev/vda
 
 You can also use `cfdisk`, `fdisk`, or `parted` instead.
 
-Format the partitions:
+Format the partitions and mount the standard layout:
 
 ```sh
 mkfs.vfat -F 32 /dev/vda1
 mkfs.ext4 /dev/vda2
-mount /dev/vda2 /mnt
-mkdir -p /mnt/boot/efi
-mount /dev/vda1 /mnt/boot/efi
+mkdir -p /mnt/xenzmil/boot/efi
+mount /dev/vda2 /mnt/xenzmil
+mount /dev/vda1 /mnt/xenzmil/boot/efi
+```
+
+The installed system uses `/boot` for the kernel, initramfs, and GRUB config,
+and `/boot/efi` for the EFI system partition:
+
+```sh
+mkdir -p /mnt/xenzmil/boot/grub
 ```
 
 ## 3. Install packages
@@ -50,24 +57,66 @@ The live image stores the package recipes and index in
 mounted disk:
 
 ```sh
-xenz pkg --install <category/package> --root=/mnt
+xenz pkg --install <category/package> --root=/mnt/xenzmil
 ```
 
 The package list and package recipes still need the first complete native
 toolchain and base-system set. See `setup.md` and `bootstrap-packages.md` in
 this folder for the current limits.
 
-## 4. Install the bootloader
+## 4. Write the filesystem table and boot files
 
-After the target system has the kernel and GRUB packages, install GRUB for
-UEFI or BIOS from a chroot in the mounted disk. Keep the live ISO mounted so
-you can copy files from it when needed.
+After the base packages are installed, write the standard mount table:
 
-## 5. Reboot
+```sh
+cat > /mnt/xenzmil/etc/fstab <<'EOF'
+/dev/vda2  /          ext4  defaults  0 1
+/dev/vda1  /boot/efi  vfat  defaults  0 2
+EOF
+```
+
+Keep the kernel at `/boot/vmlinuz-linux` and the initramfs at
+`/boot/initramfs-linux.img`. `/boot/grub/grub.cfg` should point to those paths:
+
+```
+linux /boot/vmlinuz-linux root=/dev/vda2 rw
+initrd /boot/initramfs-linux.img
+```
+
+## 5. Enable OpenRC services and install the bootloader
+
+From a chroot in `/mnt/xenzmil`, enable the standard OpenRC services:
+
+```sh
+chroot /mnt/xenzmil /bin/bash
+rc-update add udev sysinit
+rc-update add dhcpcd default
+rc-update add agetty.tty1 default
+rc-update add agetty.ttyS0 default
+```
+
+Install GRUB for UEFI or BIOS from the chroot. For UEFI:
+
+```sh
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=XenzmilOS
+grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+For Legacy BIOS:
+
+```sh
+grub-install --target=i386-pc /dev/vda
+grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+Keep the live ISO mounted so you can copy files from it when needed. Exit the
+chroot with `exit`.
+
+## 6. Reboot
 
 Unmount the disk, remove the ISO, and boot from the disk:
 
 ```sh
-umount /mnt/boot/efi /mnt
+umount /mnt/xenzmil/boot/efi /mnt/xenzmil
 reboot
 ```

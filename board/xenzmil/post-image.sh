@@ -41,7 +41,7 @@ for regulatory_file in regulatory.db regulatory.db.p7s; do
 done
 
 rm -rf "$iso_dir" "$initramfs_dir"
-mkdir -p "$iso_dir/boot/x86_64" "$iso_dir/boot/grub" \
+mkdir -p "$iso_dir/boot/grub" \
 	"$iso_dir/EFI/BOOT" "$iso_dir/x86_64" "$iso_dir/docs" \
 	"$initramfs_dir/dev" "$initramfs_dir/proc" "$initramfs_dir/sys" \
 	"$initramfs_dir/cdrom" "$initramfs_dir/lower" \
@@ -55,18 +55,18 @@ cp "$buildroot_output/target/usr/lib/firmware/regulatory.db" \
 	-march=x86-64 -mtune=generic -Wall -Wextra \
 	-o "$initramfs_dir/init" "$script_dir/live-init.c"
 XENZ_INITRAMFS_DIR=$initramfs_dir \
-	XENZ_INITRAMFS_CPIO=$iso_dir/boot/x86_64/initramfs-linux.img.raw \
+	XENZ_INITRAMFS_CPIO=$iso_dir/boot/initramfs-linux.img.raw \
 	"$host_dir/bin/fakeroot" -- sh -c '
 		cd "$XENZ_INITRAMFS_DIR" || exit 1
 		mknod -m 0622 dev/console c 5 1
 		mknod -m 0666 dev/null c 1 3
 		find . -print | LC_ALL=C sort | cpio --quiet -o -H newc > "$XENZ_INITRAMFS_CPIO"
 	'
-gzip -9 -n -c "$iso_dir/boot/x86_64/initramfs-linux.img.raw" \
-	> "$iso_dir/boot/x86_64/initramfs-linux.img"
-rm -f "$iso_dir/boot/x86_64/initramfs-linux.img.raw"
+gzip -9 -n -c "$iso_dir/boot/initramfs-linux.img.raw" \
+	> "$iso_dir/boot/initramfs-linux.img"
+rm -f "$iso_dir/boot/initramfs-linux.img.raw"
 
-cp "$binaries_dir/bzImage" "$iso_dir/boot/x86_64/vmlinuz-linux"
+cp "$binaries_dir/bzImage" "$iso_dir/boot/vmlinuz-linux"
 cp "$binaries_dir/grub-eltorito.img" "$iso_dir/boot/grub/grub-eltorito.img"
 cp "$script_dir/grub.cfg" "$iso_dir/boot/grub/grub.cfg"
 cp "$binaries_dir/rootfs.squashfs" "$iso_dir/x86_64/airootfs.sfs"

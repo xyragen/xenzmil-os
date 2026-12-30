@@ -18,14 +18,15 @@ The build uses the pinned Buildroot 2026.11 commit and creates
 `xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and
 x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
 The root filesystem is stored as a compressed squashfs image at
-`/x86_64/airootfs.sfs`. The kernel and initramfs are at
-`/boot/x86_64/vmlinuz-linux` and `/boot/x86_64/initramfs-linux.img`.
+`/x86_64/airootfs.sfs`. The kernel and initramfs use the standard boot paths
+`/boot/vmlinuz-linux` and `/boot/initramfs-linux.img`.
 `/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` provide BIOS boot, and
 `/EFI/BOOT/BOOTx64.EFI` provides x86-64 UEFI boot. `/docs` holds the README,
 the setup guide, and the quick install guide. A small static initramfs
 (`board/xenzmil/live-init.c`) mounts the image read-only through a loop
 device, layers a tmpfs overlay over it, and starts OpenRC in the merged root.
-This keeps the GRUB initrd small.
+OpenRC runs `udev` in `sysinit` and `dhcpcd` in `default` so devices and
+network come up automatically. This keeps the GRUB initrd small.
 
 The image provides a live OpenRC system with the base userland built from
 `xenz-pkg-repo` with the target x86-64 seed compiler. It keeps only the
@@ -37,7 +38,8 @@ patch, pkgconf, texinfo, Python, Perl, and Lua). Disk and filesystem tools are
 util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`), e2fsprogs, dosfstools
 (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`), parted, and
 popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant, and libnl.
-Init and boot use OpenRC, shadow, PAM, eudev, kbd, kmod, dracut, GRUB, the
+Init and boot use OpenRC with active `udev` and `dhcpcd` services, shadow,
+PAM, eudev, kbd, kmod, dracut, GRUB, the
 Linux kernel, Linux headers, and the wireless regulatory database. The
 desktop stack, LLVM, and firmware files other than the regulatory database
 are not included. `xenz sync` can advance the configured repository checkouts

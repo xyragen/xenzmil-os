@@ -1,0 +1,25 @@
+#!/usr/sbin/openrc-run
+# Copyright (C) 2026 Xyragen
+# Proprietary Software
+# All Rights Reserved.
+#
+# Use of this software is permitted only as authorized
+# under an applicable license agreement.
+#
+# Unauthorized copying, modification, or redistribution
+# of the source code is prohibited.
+
+description="DHCP client daemon"
+
+command="/usr/sbin/dhcpcd"
+command_args="-q -B"
+supervisor="supervise-daemon"
+respawn_delay=5
+
+depend() {
+	provide net
+	need localmount
+	use logger
+	after bootmisc modules
+	before dns
+}

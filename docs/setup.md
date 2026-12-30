@@ -37,17 +37,17 @@ password prompt. The shell is `/bin/bash`.
 
 ## 4. Network
 
-The live boot starts the `network` service and asks DHCP for an address on
-`eth0`. Check the address with:
+The live boot starts the OpenRC `dhcpcd` service and asks DHCP for an address
+on every network interface. Check the address with:
 
 ```sh
-ip addr show eth0
+ip addr
 ```
 
 If DHCP did not run, start the service manually:
 
 ```sh
-rc-service network start
+rc-service dhcpcd start
 ```
 
 ## 5. Sync the repositories
@@ -93,7 +93,7 @@ xenz pkg --remove <category/package>
 `--root=<path>` selects another target root, for example a mounted disk:
 
 ```sh
-xenz pkg --install sys-apps/less --root=/mnt
+xenz pkg --install sys-apps/less --root=/mnt/xenzmil
 ```
 
 Install reads `var/db/xenz/index/index.yml` under the target root, builds each
@@ -105,6 +105,10 @@ The first native toolchain recipes, disk installer, and build chroot support
 are not ready yet. See
 [the bootstrap package checklist](bootstrap-packages.md) for the remaining
 work.
+
+The standard boot filesystem layout is `/boot/vmlinuz-linux`,
+`/boot/initramfs-linux.img`, `/boot/grub/grub.cfg`, and the EFI system
+partition mounted at `/boot/efi`.
 
 ## 7. Persist changes
 

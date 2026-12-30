@@ -175,14 +175,20 @@ if [ -x /usr/bin/help2man ]; then
 	sed -i 's/^use Locale::gettext qw(gettext);/BEGIN { eval { require Locale::gettext; 1 } or do { package Locale::gettext; sub domain { bless {}, shift } sub get { return $_[1]; } } }/' \
 		"$target_dir/usr/bin/help2man"
 fi
-if [ -x /usr/bin/rsync ]; then
-	install -m 0755 /usr/bin/rsync "$target_dir/usr/bin/rsync"
-	for library in libxxhash.so.0 libcrypto.so.3; do
-		rsync_library=$(ldd /usr/bin/rsync | awk -v name="$library" '$1 == name {print $3; exit}')
-		if [ -n "$rsync_library" ] && [ -e "$rsync_library" ]; then
-			cp -aL "$rsync_library" "$target_dir/usr/lib/$library"
-		fi
-	done
+# GNU bootstrap scripts check that rsync exists and prints a version, but do
+# not run rsync when the recipe uses --gnulib-srcdir. Provide a small stub
+# instead of copying a host binary that may need newer CPU instructions.
+cat > "$target_dir/usr/bin/rsync" <<'EOF'
+#!/bin/sh
+if [ "${1:-}" = "--version" ]; then
+	echo "rsync  version 3.5.2  protocol version 33"
+	exit 0
+fi
+echo "rsync is not available in this image" >&2
+exit 1
+EOF
+chmod 0755 "$target_dir/usr/bin/rsync"
+if command -v ldconfig >/dev/null 2>&1; then
 	ldconfig -r "$target_dir" 2>/dev/null || true
 fi
 # Keep the merged /usr library layout: /lib64 and /usr/lib64 must be

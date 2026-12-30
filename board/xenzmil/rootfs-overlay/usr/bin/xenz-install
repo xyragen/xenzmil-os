@@ -413,11 +413,6 @@ fi
 if [ -x /usr/bin/rsync ]; then
 	cp -a /usr/bin/rsync "$target/usr/bin/rsync"
 fi
-for library in /usr/lib/libxxhash.so.0 /usr/lib/libcrypto.so.3; do
-	if [ -e "$library" ]; then
-		cp -a "$library" "$target/usr/lib/"
-	fi
-done
 if [ -x /usr/bin/getconf ]; then
 	install -Dm755 /usr/bin/getconf "$target/usr/bin/getconf"
 fi

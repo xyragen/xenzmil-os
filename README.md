@@ -46,9 +46,10 @@ input driver. LLVM is built for Mesa during the image build, then left out of
 the live root because its tools and static libraries are large. The ISO is
 about 1.3 GiB. `xenz sync` can advance the configured repository checkouts
 along their upstream branches, and `xenz pkg --install` builds and installs
-recipes into a target root. Isolated build chroots, binary package archives,
-generation based GRUB entries, and the native toolchain recipes are still
-being implemented.
+recipes into a target root. The native toolchain recipes for binutils, glibc,
+and GCC are present in `xenz-pkg-repo`, but the bootstrap stage runner that
+builds them from the seed compiler, isolated build chroots, binary package
+archives, and generation based GRUB entries are still being implemented.
 
 See [the setup guide](docs/setup.md) for how to boot and use the live image,
 and [the bootstrap package checklist](docs/bootstrap-packages.md) for the

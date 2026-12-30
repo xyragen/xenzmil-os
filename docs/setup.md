@@ -103,8 +103,9 @@ recipe from source with the seed compiler, and records a manifest under
 `var/db/xenz/installed`. The live image does not contain binary package
 archives. Each package is compiled from source, so installs can take time.
 
-The first native toolchain recipes, disk installer, and build chroot support
-are not ready yet. See
+The native toolchain recipes are present, but the bootstrap stage runner that
+builds them from the seed compiler, the disk installer, and build chroot
+support are not ready yet. See
 [the bootstrap package checklist](bootstrap-packages.md) for the remaining
 work.
 

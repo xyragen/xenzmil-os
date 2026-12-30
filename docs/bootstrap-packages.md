@@ -39,7 +39,9 @@ The current checkout has recipes for:
 - `sys-devel/autoconf`, `sys-devel/automake`, `sys-devel/bison`,
   `sys-devel/cmake`, `sys-devel/flex`, `sys-devel/gettext`, `sys-devel/libtool`,
   `sys-devel/llvm`, `sys-devel/m4`, `sys-devel/make`, `sys-devel/meson`,
-  `sys-devel/ninja`, `sys-devel/patch`, `sys-devel/pkgconf`, `sys-devel/texinfo`
+  `sys-devel/ninja`, `sys-devel/patch`, `sys-devel/pkgconf`, `sys-devel/texinfo`,
+  plus the native toolchain recipes `sys-devel/binutils`, `sys-devel/gcc`,
+  and `sys-libs/glibc`
 - `net-misc/curl`, `sys-boot/grub`, `sys-kernel/linux`,
   `sys-kernel/linux-firmware`, `sys-kernel/linux-headers`,
   `sys-kernel/wireless-regdb`
@@ -54,13 +56,19 @@ These are source recipes, not binary packages. The live ISO builds these
 recipes directly into the live root filesystem with the x86-64 seed compiler;
 it currently does not contain Xenz `.tar.zst` package archives.
 
-## Add first: compiler and build tools
+## Native toolchain recipes
 
-These are required before Xenz can compile the rest of the base system:
+The final source recipes for the three toolchain components are now present:
 
-- `sys-devel/binutils`
-- `sys-devel/gcc` (C and C++, with shared libgcc and target headers)
-- `sys-libs/glibc`
+- `sys-devel/binutils` 2.45.1 builds the assembler, linker, and binary tools
+- `sys-libs/glibc` 2.44 builds the GNU C library and dynamic loader
+- `sys-devel/gcc` 16.1.0 builds the C and C++ compiler, libgcc, and libstdc++
+
+They use the configured compiler environment and install into `$DESTDIR`.
+The glibc recipe adds `-O2` when the configured flags have no optimization
+flag, installs the loader and C library under `/usr/lib` for the merged `/usr`
+layout, and disables libcrypt because `sys-libs/libxcrypt` supplies it. The
+GCC recipe uses the installed GMP, MPFR, MPC, and ISL libraries.
 
 The ISO carries Buildroot's x86-64 glibc cross compiler as the temporary seed.
 Its GCC and G++ wrappers are at
@@ -72,8 +80,7 @@ cannot compile the first GCC without an existing compiler. Build the target
 toolchain from Xenz recipes, then switch package builds to the target's native
 compiler.
 
-Make the first toolchain recipes explicit so normal package builds never use
-the seed compiler:
+A clean bootstrap from the seed compiler still needs the stage-one pieces:
 
 - `sys-devel/binutils-bootstrap`, built with the ISO compiler and installed
   into the bootstrap build root
@@ -86,7 +93,9 @@ the seed compiler:
 The bootstrap compiler paths belong in package-specific toolchain overrides
 for the two `*-bootstrap` recipes. The final recipes must use the compiler
 from the target build root. The Xenz package builder still needs to provide
-the stage ordering and isolated sysroot handling before this sequence can run.
+the stage ordering and isolated sysroot handling before this sequence can run
+from a clean root. The final binutils, glibc, and GCC recipes do not replace
+that bootstrap stage runner yet.
 
 ## Base commands and archive support
 
@@ -125,9 +134,10 @@ packages as the specs require.
 Use this dependency order for the first usable base:
 
 1. Build `binutils-bootstrap` and `gcc-bootstrap` with the ISO seed compiler;
-   install Linux headers and build glibc with the stage-one compiler.
-2. Build the final binutils and GCC, then make, Meson, Ninja, CMake, and the
-   Autotools support tools.
+   install Linux headers and build glibc with the stage-one compiler. The
+   bootstrap stage recipes and isolated sysroot handling are still missing.
+2. Build the final `sys-devel/binutils` and `sys-devel/gcc`, then make, Meson,
+   Ninja, CMake, and the Autotools support tools.
 3. Build zlib, zstd, xz, bzip2, ncurses, readline, OpenSSL, libffi, libcap,
    libxcrypt, libyaml, and the remaining direct libraries.
 4. Build coreutils, bash, dash, tar, Git, OpenRC, kmod, dracut, util-linux,
@@ -137,7 +147,8 @@ Use this dependency order for the first usable base:
 
 The current Xenz command builds and installs the existing recipes into a target
 root with a staged `DESTDIR`, and the live ISO uses that path for its base
-userland. The recipes listed above as missing, isolated build chroots, and a
-native target toolchain still need to be implemented. Do not use this list as
-a claim that a package recipe, dependency, or target system is already
-working; it is the inventory needed to complete that path.
+userland. The final binutils, glibc, and GCC recipes are present, but the
+bootstrap stage recipes, isolated build chroots, and the native bootstrap
+runner still need to be implemented. Do not use this list as a claim that a
+fresh target system can already be built from the seed compiler; it is the
+inventory needed to complete that path.

@@ -60,9 +60,10 @@ mounted disk:
 xenz pkg --install <category/package> --root=/mnt/xenzmil
 ```
 
-The package list and package recipes still need the first complete native
-toolchain and base-system set. See `setup.md` and `bootstrap-packages.md` in
-this folder for the current limits.
+The native binutils, glibc, and GCC recipes are present, but the bootstrap
+stage runner for building them from the seed compiler is not ready yet. The
+package list also still needs the complete base-system set. See `setup.md` and
+`bootstrap-packages.md` in this folder for the current limits.
 
 ## 4. Write the filesystem table and boot files
 

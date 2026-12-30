@@ -347,7 +347,7 @@ done
 ln -sfn dash "$target/usr/bin/sh"
 # Copy the live account, PAM, console, and service configuration files into
 # the installed root. The package recipes do not install these base files.
-for file in passwd group shells securetty issue profile; do
+for file in passwd group shells securetty issue profile inittab hosts os-release; do
 	if [ -f "/etc/$file" ]; then
 		install -Dm644 "/etc/$file" "$target/etc/$file"
 	fi
@@ -376,6 +376,9 @@ for service in udev dhcpcd; do
 		install -Dm755 "/etc/init.d/$service" "$target/etc/init.d/$service"
 	fi
 done
+if [ -x "$target/usr/sbin/agetty" ]; then
+	ln -sfn agetty "$target/usr/sbin/getty"
+fi
 if [ -f /etc/xenzmil/xenzmil.conf ]; then
 	sed "s/^hostname = .*/hostname = \"$hostname\"/" /etc/xenzmil/xenzmil.conf \
 		> "$target/etc/xenzmil/xenzmil.conf"
@@ -481,12 +484,13 @@ if [ "$boot_mode" = "uefi" ]; then
 	cp "$target/boot/grub/grub.cfg" "$target/boot/efi/EFI/XenzmilOS/grub.cfg"
 fi
 
-chroot "$target" /bin/sh -c '
-	rc-update add udev sysinit
-	rc-update add dhcpcd default
-	rc-update add agetty.tty1 default
-	rc-update add agetty.ttyS0 default
-'
+for service_spec in "udev sysinit" "dhcpcd default" "agetty.tty1 default" \
+	"agetty.ttyS0 default"; do
+	set -- $service_spec
+	if [ ! -e "$target/etc/runlevels/$2/$1" ]; then
+		chroot "$target" rc-update add "$1" "$2"
+	fi
+done
 printf 'root:%s\n' "$root_password" | chroot "$target" chpasswd
 
 echo "Installed XenzmilOS to $disk (root=$root_uuid, boot=$boot_mode)."

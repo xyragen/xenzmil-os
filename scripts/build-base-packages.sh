@@ -16,8 +16,10 @@ workspace_root=$(dirname -- "$repo_root")
 package_repo=$workspace_root/xenz-pkg-repo
 index_repo=$workspace_root/xenzmil-index
 packagepatch_root=$workspace_root/pakpatch
+xenz_util_root=$workspace_root/xenz-util
 buildroot_output=$repo_root/buildroot-output
 build_root=$buildroot_output/xenz-root
+recipe_state=$buildroot_output/xenz-recipe-state
 xenz_bin=$repo_root/build/xenz-util/xenz
 # Use the real compiler binaries. Buildroot's wrapper rejects native /usr
 # paths that libtool adds during staged installs, such as -L/usr/lib.
@@ -28,7 +30,8 @@ config_file=$buildroot_output/xenz-build.conf
 jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
 
 for required_path in "$xenz_bin" "$seed_cc" "$seed_cxx" "$seed_ld" \
-	"$index_repo/scripts/indexPackages.lua" "$packagepatch_root/bin/packagepatch"; do
+	"$xenz_util_root" "$index_repo/scripts/indexPackages.lua" \
+	"$packagepatch_root/bin/packagepatch"; do
 	if [ ! -e "$required_path" ]; then
 		echo "build-base-packages: required path not found: $required_path" >&2
 		exit 1
@@ -38,41 +41,45 @@ done
 mkdir -p "$build_root/var/db/xenz/pkgs" "$build_root/var/db/xenz/index" \
 	"$build_root/var/db/xenz/provided"
 
-# xenz is built from the moving xenz-util checkout. Always reinstall it so a
-# stale previous build does not stay in the live image after xenz-util changes.
-rm -f "$build_root/usr/bin/xenz" \
-	"$build_root/var/db/xenz/installed/sys-apps/xenz" \
-	"$build_root/var/db/xenz/build-env/sys-apps/xenz"
+# A recipe build signature covers the recipe files that change build output.
+# Dependency metadata is left out because it does not change built files; the
+# package index is regenerated on every run. xenz is also built from the
+# moving xenz-util checkout, so its source tree is part of its signature.
+recipe_build_signature() {
+	package_dir=$1
+	package_id=$2
+	(
+		cd "$package_dir" || exit 1
+		find . -type f ! -name dependencies.yml -print0 |
+			LC_ALL=C sort -z | xargs -0 -r sha256sum
+		if [ "$package_id" = "sys-apps/xenz" ]; then
+			cd "$xenz_util_root" || exit 1
+			find . \( -path ./.git -o -path ./build -o -path ./.agent \) -prune -o \
+				-type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
+		fi
+	) | sha256sum | awk '{print $1}'
+}
 
-# Reinstall Lua 5.4 after moving its headers into /usr/include/lua5.4.
-rm -f "$build_root/usr/include/lua.h" "$build_root/usr/include/luaconf.h" \
-	"$build_root/usr/include/lualib.h" "$build_root/usr/include/lauxlib.h" \
-	"$build_root/var/db/xenz/installed/dev-lang/lua" \
-	"$build_root/var/db/xenz/build-env/dev-lang/lua"
-
-# Reinstall xorg-server after enabling glamor and DRI2/DRI3.
-rm -f "$build_root/var/db/xenz/installed/x11-base/xorg-server" \
-	"$build_root/var/db/xenz/build-env/x11-base/xorg-server"
-
-# Reinstall libdrm after enabling Intel and VMware DRM support.
-rm -f "$build_root/var/db/xenz/installed/sys-libs/libdrm" \
-	"$build_root/var/db/xenz/build-env/sys-libs/libdrm"
-
-# Reinstall libxkbcommon after its xkbregistry option change.
-rm -f "$build_root/var/db/xenz/installed/x11-libs/libxkbcommon" \
-	"$build_root/var/db/xenz/build-env/x11-libs/libxkbcommon"
-
-# Reinstall libxml2 after its schematron option change.
-rm -f "$build_root/var/db/xenz/installed/dev-libs/libxml2" \
-	"$build_root/var/db/xenz/build-env/dev-libs/libxml2"
-
-# Reinstall glibmm after the gmmproc procdir patch.
-rm -f "$build_root/var/db/xenz/installed/dev-libs/glibmm" \
-	"$build_root/var/db/xenz/build-env/dev-libs/glibmm"
-
-# Reinstall spdlog after enabling the external fmt library.
-rm -f "$build_root/var/db/xenz/installed/dev-libs/spdlog" \
-	"$build_root/var/db/xenz/build-env/dev-libs/spdlog"
+# First run without saved signatures: use file times to tell if a recipe
+# changed after the package was installed.
+recipe_newer_than_manifest() {
+	package_dir=$1
+	package_id=$2
+	manifest=$3
+	if [ -n "$(find "$package_dir" -type f ! -name dependencies.yml \
+		-newer "$manifest" -print -quit)" ]; then
+		return 0
+	fi
+	if [ "$package_id" = "sys-apps/xenz" ]; then
+		if [ -n "$(find "$xenz_util_root" \
+			\( -path "$xenz_util_root/.git" -o -path "$xenz_util_root/build" \
+				-o -path "$xenz_util_root/.agent" \) -prune -o \
+			-type f -newer "$manifest" -print -quit)" ]; then
+			return 0
+		fi
+	fi
+	return 1
+}
 
 for category in "$package_repo"/*; do
 	[ -d "$category" ] || continue
@@ -404,6 +411,37 @@ sys-process/strace
 sys-process/sysstat
 "
 
+# Rebuild only packages whose recipe changed since the last install. Remove
+# old packaged files through xenz so stale files do not remain in xenz-root.
+changed_packages=""
+for category in "$package_repo"/*; do
+	[ -d "$category" ] || continue
+	category_name=$(basename -- "$category")
+	for package in "$category"/*; do
+		[ -d "$package" ] || continue
+		package_name=$(basename -- "$package")
+		package_id=$category_name/$package_name
+		manifest=$build_root/var/db/xenz/installed/$package_id
+		[ -f "$manifest" ] || continue
+		state_file=$recipe_state/$package_id
+		signature=$(recipe_build_signature "$package" "$package_id")
+		rebuild=no
+		if [ -f "$state_file" ]; then
+			old_signature=$(cat "$state_file")
+			if [ "$old_signature" != "$signature" ]; then
+				rebuild=yes
+			fi
+		elif recipe_newer_than_manifest "$package" "$package_id" "$manifest"; then
+			rebuild=yes
+		fi
+		if [ "$rebuild" = yes ]; then
+			echo "Rebuilding $package_id: recipe changed"
+			"$xenz_bin" pkg --remove "$package_id" --root="$build_root" >/dev/null
+			changed_packages="$changed_packages $package_id"
+		fi
+	done
+done
+
 for package_id in $tool_packages; do
 	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
 done
@@ -414,6 +452,27 @@ done
 
 for package_id in $extra_packages; do
 	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
+done
+
+# Rebuild changed packages that are not in the live package lists.
+for package_id in $changed_packages; do
+	if [ ! -f "$build_root/var/db/xenz/installed/$package_id" ]; then
+		"$xenz_bin" pkg --install "$package_id" --root="$build_root"
+	fi
+done
+
+# Save the signature of each installed package's recipe for the next build.
+for category in "$package_repo"/*; do
+	[ -d "$category" ] || continue
+	category_name=$(basename -- "$category")
+	for package in "$category"/*; do
+		[ -d "$package" ] || continue
+		package_name=$(basename -- "$package")
+		package_id=$category_name/$package_name
+		[ -f "$build_root/var/db/xenz/installed/$package_id" ] || continue
+		mkdir -p "$recipe_state/$category_name"
+		recipe_build_signature "$package" "$package_id" > "$recipe_state/$package_id"
+	done
 done
 
 echo "Base system packages installed into $build_root"

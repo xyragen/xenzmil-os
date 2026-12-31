@@ -23,6 +23,21 @@ separate `xenz-util` repository (`README.md`, `docs/usage.md`, `docs/cli.md`,
 `docs/configuration.md`). This guide shows only the commands needed to install
 the operating system.
 
+Keep the same root shell open for the whole installation. Later steps reuse the
+variables `$disk`, `$part1`, `$part2`, `$root_uuid`, and `$kernel_release`
+that you set in earlier steps.
+
+## Contents
+
+1. [Boot the live image](#1-boot-the-live-image)
+2. [Partition the disk](#2-partition-the-disk)
+3. [Create filesystems and mount the target](#3-create-filesystems-and-mount-the-target)
+4. [Prepare the target root](#4-prepare-the-target-root)
+5. [Install the base system](#5-install-the-base-system)
+6. [Configure the base system](#6-configure-the-base-system)
+7. [Configure the kernel and bootloader](#7-configure-the-kernel-and-bootloader)
+8. [Finish and reboot](#8-finish-and-reboot)
+
 ## 1. Boot the live image
 
 Boot the live image on the target machine. The GRUB menu has one entry,
@@ -80,6 +95,14 @@ add a `p`: `/dev/nvme0n1p1` and `/dev/nvme0n1p2`.
 Choose the partition layout that matches the firmware of the target machine:
 UEFI or Legacy BIOS. Do not mix the two layouts.
 
+| Firmware | Partition 1 | Partition 2 |
+| --- | --- | --- |
+| UEFI | 512 MiB EFI system partition, FAT32 | Remaining space, root filesystem |
+| Legacy BIOS | 2 MiB BIOS boot partition, no filesystem | Remaining space, root filesystem |
+
+Warning: these commands erase the partition table on `$disk`. Check the disk
+name from `lsblk` twice before you run them.
+
 ### UEFI layout
 
 A UEFI system needs a small EFI system partition (ESP) formatted as FAT32 and a
@@ -117,8 +140,10 @@ The BIOS boot partition stores the first stage of GRUB. It is not formatted
 with a filesystem and is not mounted.
 
 You can use `cfdisk`, `fdisk`, or `parted` instead of `sgdisk` if you prefer.
-They are all included in the live image. The partition types and sizes must
-match the layout above.
+They are all included in the live image. For a menu-driven tool, run
+`cfdisk "$disk"`, create the two partitions from the table above, and write the
+new partition table. The partition types and sizes must match the layout
+above.
 
 ### Optional swap
 
@@ -138,12 +163,21 @@ this guide assumes only an EFI (or BIOS boot) partition and a root partition.
 
 ### Choose the root filesystem
 
-This guide uses ext4 for the root filesystem. ext4 is the default choice on
-XenzmilOS: the live image includes `mkfs.ext4` and `fsck.ext4` from e2fsprogs,
-and the XenzmilOS kernel supports ext4, XFS, and Btrfs.
+A filesystem decides how files are stored on the root partition. This guide
+uses ext4 for the root filesystem. ext4 is the default choice on XenzmilOS: the
+live image includes `mkfs.ext4` and `fsck.ext4` from e2fsprogs, and the
+XenzmilOS kernel supports ext4, XFS, and Btrfs.
 
-The live image does not include `mkfs.xfs` or `mkfs.btrfs` by default. If you
-want XFS or Btrfs, install the matching tools first, or use ext4 as shown here.
+| Filesystem | Live image tools | When to use it |
+| --- | --- | --- |
+| ext4 | `mkfs.ext4`, `fsck.ext4` included | Default; simplest choice |
+| XFS | Not included by default | Use only if you install `xfsprogs` first |
+| Btrfs | Not included by default | Use only if you install `btrfs-progs` first |
+
+The live image does not include `mkfs.xfs` or `mkfs.btrfs` by default. Use ext4
+as shown here unless you install the matching tools first. If you choose
+another filesystem, use its tools to format the partition and replace `ext4`
+with its type in the `/etc/fstab` step later.
 
 Format the root partition with ext4:
 

@@ -100,8 +100,8 @@ loader, a Gentoo portage tree, and LLVM binaries because XenzmilOS does not
 need them on the install image.
 
 The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,
-Lua, tar, the C++ runtime, and the seed toolchain runtime still come from
-Buildroot. The package index and source recipes are present, but there
+tar, the C++ runtime, and the seed toolchain runtime still come from
+Buildroot. Lua comes from the `dev-lang/lua` recipe. The package index and source recipes are present, but there
 are no prebuilt binary package archives. The native binutils, glibc, and GCC
 recipes and the `sys-devel/binutils-bootstrap` and `sys-devel/gcc-bootstrap`
 recipes are present. The rootfs overlay installs `/etc/xenz/xenz.conf` and

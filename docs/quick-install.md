@@ -41,6 +41,7 @@ that you set in earlier steps.
 6. [Configure the base system](#6-configure-the-base-system)
 7. [Configure the kernel and bootloader](#7-configure-the-kernel-and-bootloader)
 8. [Finish and reboot](#8-finish-and-reboot)
+9. [After the first boot](#9-after-the-first-boot)
 
 ## 1. Boot the live image
 
@@ -412,13 +413,14 @@ for package in \
   sys-libs/zlib sys-libs/xz sys-libs/zstd sys-libs/bzip2 sys-libs/ncurses \
   sys-libs/readline sys-libs/libffi sys-libs/libuuid sys-libs/libcap \
   sys-libs/gdbm sys-libs/sqlite sys-libs/attr sys-libs/acl sys-libs/libxcrypt \
-  sys-libs/openssl sys-libs/pam sys-libs/libyaml sys-libs/popt \
+  sys-libs/openssl sys-libs/pam sys-libs/libyaml sys-libs/popt sys-libs/tzdata \
   dev-libs/libnl sys-devel/make sys-devel/m4 sys-devel/autoconf \
   sys-devel/automake sys-devel/flex sys-devel/bison sys-devel/patch \
   sys-devel/texinfo sys-devel/libtool sys-devel/gettext sys-devel/meson \
   sys-devel/ninja sys-devel/pkgconf sys-kernel/linux-headers sys-kernel/linux \
   sys-kernel/wireless-regdb sys-apps/dash sys-apps/bash sys-apps/coreutils \
-  sys-apps/gawk sys-apps/zstd sys-apps/file sys-apps/less sys-apps/kbd \
+  sys-apps/debianutils sys-apps/gawk sys-apps/zstd sys-apps/file \
+  sys-apps/less sys-apps/kbd \
   sys-apps/kmod sys-apps/dracut sys-apps/procps sys-apps/gzip sys-apps/tar \
   sys-apps/grep sys-apps/sed sys-apps/diffutils sys-apps/findutils \
   sys-apps/which sys-apps/util-linux sys-apps/nano sys-apps/gptfdisk \
@@ -484,6 +486,22 @@ printf '%s\n' xenzmil > /mnt/xenzmil/etc/hostname
 If you want a different hostname, change `xenzmil` and the `hostname` setting
 in `/mnt/xenzmil/etc/xenz/xenz.conf` to match.
 
+### Set the timezone
+
+The `sys-libs/tzdata` package installs the timezone database under
+`/usr/share/zoneinfo`. Replace `Europe/Berlin` with your region and city from
+`ls /mnt/xenzmil/usr/share/zoneinfo/`:
+
+```sh
+rm -f /mnt/xenzmil/etc/localtime
+ln -sf /usr/share/zoneinfo/Europe/Berlin /mnt/xenzmil/etc/localtime
+printf '%s\n' Europe/Berlin > /mnt/xenzmil/etc/timezone
+```
+
+The link target is absolute, so it is valid inside the booted target root. The
+package installs `/etc/localtime` as the `Factory` zone by default; deleting it
+first prevents a stale file from being kept.
+
 ### Write `/etc/fstab`
 
 `/etc/fstab` tells the system which filesystems to mount at boot. Use
@@ -510,11 +528,29 @@ cat > /mnt/xenzmil/etc/fstab <<EOF
 EOF
 ```
 
-If you made a swap partition, add its UUID with `swap` as the filesystem type:
+If you made a swap partition in step 2, add its entry now. Set `swap_part` to
+the swap partition name for your disk:
 
-```text
-/dev/disk/by-uuid/<swap-uuid>  none  swap  sw  0 0
+```sh
+swap_part=/dev/vda3
+swap_uuid=$(blkid -s UUID -o value "$swap_part")
+printf '/dev/disk/by-uuid/%s  none  swap  sw  0 0\n' "$swap_uuid" \
+  >> /mnt/xenzmil/etc/fstab
 ```
+
+### Check the base system files
+
+Verify that the base links and key files exist before you continue:
+
+```sh
+ls -l /mnt/xenzmil/bin/sh /mnt/xenzmil/usr/bin/xenz \
+  /mnt/xenzmil/usr/sbin/agetty /mnt/xenzmil/usr/share/zoneinfo/UTC
+readlink /mnt/xenzmil/etc/localtime
+cat /mnt/xenzmil/etc/fstab
+```
+
+The `sh` link must point to `dash`, `xenz` must exist, and the timezone link
+must point to the zone you selected.
 
 ## 7. Configure the kernel and bootloader
 
@@ -603,6 +639,22 @@ chroot /mnt/xenzmil grub-install --target=i386-pc \
   --boot-directory=/boot "$disk"
 ```
 
+### Check the boot files
+
+Before you reboot, verify that the kernel, initramfs, GRUB menu, and boot
+files exist:
+
+```sh
+ls -l /mnt/xenzmil/boot/vmlinuz-linux /mnt/xenzmil/boot/initramfs-linux.img \
+  /mnt/xenzmil/boot/grub/grub.cfg
+```
+
+On UEFI, also check the fallback loader:
+
+```sh
+ls -l /mnt/xenzmil/boot/efi/EFI/BOOT/BOOTX64.EFI
+```
+
 ## 8. Finish and reboot
 
 Set the root password and enable the boot services inside the target root:
@@ -611,14 +663,20 @@ Set the root password and enable the boot services inside the target root:
 chroot /mnt/xenzmil /bin/bash
 ```
 
-Inside the chroot, run:
+Inside the chroot, set the root password, enable the boot services, and create
+a user account:
 
 ```sh
+passwd root
+useradd -m -s /bin/bash -G wheel,video,audio,plugdev yourname
+passwd yourname
 rc-update add udev sysinit
 rc-update add dhcpcd default
-passwd root
 exit
 ```
+
+Replace `yourname` with your user name. The `wheel`, `video`, `audio`, and
+`plugdev` groups come from the account files copied from the live image.
 
 The `agetty.tty1` and `agetty.ttyS0` login services are already in the
 `default` runlevel from the OpenRC recipe.
@@ -641,7 +699,69 @@ show a login prompt.
 
 After the system boots, log in as `root`. Additional packages can be installed
 from source with the `xenz` package manager. See the `xenz-util` documentation
-for package management, repositories, and configuration. The installed system
-starts with the seed compiler; install the native `sys-devel/binutils`,
-`sys-libs/glibc`, and `sys-devel/gcc` recipes with `--chroot` when you are ready
-to build with the target's own toolchain.
+for package management, repositories, and configuration.
+
+## 9. After the first boot
+
+Log in as `root` at the console. Check that the system booted the expected
+kernel, has a network address, and uses the timezone you selected:
+
+```sh
+uname -r
+ip addr
+ip route
+date
+```
+
+If `dhcpcd` did not start, start it with `rc-service dhcpcd start`. To write
+the system clock to the hardware clock, run `hwclock --systohc`.
+
+The installed system starts with the seed compiler copied from the live image.
+Additional packages build against the seed compiler and the installed
+libraries.
+
+### Generations and boot updates
+
+After you change packages or the kernel, create a system generation:
+
+```sh
+xenz gen --create
+```
+
+When `/boot/vmlinuz-linux` exists, `xenz gen --create` saves the kernel release
+and kernel command line in the generation, regenerates
+`/boot/initramfs-linux.img` with `dracut`, and rewrites
+`/boot/grub/grub.cfg` with one menu entry per generation. Each entry has a
+`xenz.generation=<name>` kernel argument, and the new generation becomes the
+GRUB default. The EFI menu copies are updated when they exist.
+
+To select an older generation, run:
+
+```sh
+xenz gen --list
+xenz gen --rollback=1 --soft
+```
+
+`--soft` keeps the previous generation as `saved-<timestamp>`. A `--hard`
+rollback removes newer generations. Reboot after a rollback to boot the
+selected generation. See `docs/cli.md` in the `xenz-util` manual for all
+options and failure behavior.
+
+### Optional: build the native toolchain
+
+The installed system starts with the seed compiler. To replace it with a
+toolchain built with the target's own compiler, install the bootstrap recipes
+and then build glibc, binutils, and GCC with `--chroot`:
+
+```sh
+xenz pkg --install sys-devel/binutils-bootstrap
+xenz pkg --install sys-devel/gcc-bootstrap
+xenz pkg --install sys-libs/glibc --chroot
+xenz pkg --install sys-devel/binutils --chroot
+xenz pkg --install sys-devel/gcc --chroot
+```
+
+After the native compiler is installed, change `CC`, `CXX`, and `LD` in
+`/etc/xenz/build/make.conf` from the seed compiler paths to `/usr/bin/gcc`,
+`/usr/bin/g++`, and `/usr/bin/ld`. This step is optional, takes a long time, and
+is not required for normal package installation.

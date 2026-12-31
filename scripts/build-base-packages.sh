@@ -114,10 +114,13 @@ EOF
 provided_packages="
 dev-lang/perl
 dev-lang/python
+dev-vcs/git
+net-misc/curl
 sys-devel/autoconf
 sys-devel/automake
 sys-devel/binutils
 sys-devel/bison
+sys-devel/cmake
 sys-devel/flex
 sys-devel/gcc
 sys-devel/gettext

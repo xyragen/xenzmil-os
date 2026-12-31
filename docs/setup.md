@@ -56,8 +56,16 @@ ip addr
 ```
 
 The live image includes `iproute2`, `iputils`, `wpa_supplicant`, and `libnl`.
-For Wi-Fi, configure `wpa_supplicant` for your network and start it with
-`rc-service wpa_supplicant start`.
+The live image has no OpenRC service script for `wpa_supplicant`, so start it
+by hand. Replace `wlan0`, `MyNetwork`, and `MyPassword` with your interface,
+SSID, and password:
+
+```sh
+wpa_passphrase "MyNetwork" "MyPassword" > /etc/wpa_supplicant.conf
+wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
+dhcpcd wlan0
+ip addr show wlan0
+```
 
 ## Live persistence
 

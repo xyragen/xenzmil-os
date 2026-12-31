@@ -194,6 +194,7 @@ sys-libs/openssl
 sys-libs/pam
 sys-libs/libyaml
 sys-libs/popt
+sys-libs/tzdata
 dev-libs/libnl
 sys-devel/make
 sys-devel/m4
@@ -211,6 +212,7 @@ sys-kernel/wireless-regdb
 sys-apps/dash
 sys-apps/bash
 sys-apps/coreutils
+sys-apps/debianutils
 sys-apps/gawk
 sys-apps/zstd
 sys-apps/file
@@ -340,6 +342,7 @@ x11-libs/pixman
 x11-apps/xkbcomp
 x11-drivers/xf86-input-libinput
 x11-drivers/xf86-video-amdgpu
+x11-drivers/xf86-video-intel
 x11-drivers/xf86-video-nouveau
 x11-drivers/xf86-video-vmware
 x11-drivers/xf86-video-vesa
@@ -392,6 +395,7 @@ sys-fs/btrfs-progs
 sys-fs/cryptsetup
 sys-fs/lvm2
 sys-fs/mdadm
+sys-fs/squashfs-tools
 sys-fs/xfsprogs
 sys-process/htop
 sys-process/iotop

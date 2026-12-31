@@ -132,6 +132,7 @@ sys-devel/ninja
 sys-devel/patch
 sys-devel/pkgconf
 sys-devel/texinfo
+sys-apps/bash
 sys-libs/glibc
 sys-libs/libstdc++
 "
@@ -244,14 +245,14 @@ sys-apps/ca-certificates
 sys-apps/openrc
 sys-apps/xenz
 dev-lang/lua
+dev-lang/python
+dev-lang/perl
 "
 
 tool_packages="
 sys-devel/meson
 sys-devel/ninja
 sys-devel/pkgconf
-dev-lang/python
-dev-lang/perl
 "
 
 extra_packages="

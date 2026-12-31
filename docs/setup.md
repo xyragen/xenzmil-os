@@ -74,7 +74,7 @@ stops when a checkout has local changes.
 The live image has a shell, coreutils, `nano`, Git, networking, and the
 compiler tools to run `xenz pkg --install`. For disk work it includes `sgdisk`,
 `gdisk`, `cgdisk`, `parted`, `cfdisk`, `fdisk`, `mkfs.ext4`, and `mkfs.vfat`.
-It includes the full Linux firmware tree and a desktop stack: Sway, Hyprland,
+It includes Linux firmware for common x86-64 hardware and a desktop stack: Sway, Hyprland,
 Foot, swaybg, Wayland, wlroots, Mesa, PipeWire, WirePlumber, fonts, Xorg server,
 and the X11 libraries. Sway ricing tools are included: Waybar, wofi, grim,
 slurp, wl-clipboard, mako, swaylock, swayidle, wlogout, brightnessctl, and
@@ -148,7 +148,8 @@ flushed.
 
 ## Notes
 
-- The live image includes the full firmware tree from
-  `sys-kernel/linux-firmware`.
+- The live image includes firmware for x86-64 hardware from
+  `sys-kernel/linux-firmware`. Firmware for non-x86 SoCs and build-only
+  files stay out of the image.
 - Root can log in only on `tty1` through `tty6`, `ttyS0`, and `console`; these
   are listed in `/etc/securetty`.

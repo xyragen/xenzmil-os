@@ -82,6 +82,7 @@ lua "$index_repo/scripts/indexPackages.lua" "$package_repo" \
 build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" && pwd -P)
 
 rsync -aH --exclude=/bin --exclude=/sbin --exclude=/lib --exclude=/lib64 \
+	--exclude=/var/db/xenz/build \
 	"$build_root/" "$target_dir/"
 # The build root carries recipe and index snapshots for the build. Keep the
 # live image free of them under /var/db/xenz so `xenz sync` can clone the
@@ -116,14 +117,80 @@ done
 # Mesa during the image build, but its development binaries and static
 # libraries are too large for the install image. Remove it from the live root
 # while keeping the recipe and its installed build data in xenz-root.
-if [ -f "$target_dir/var/db/xenz/installed/sys-devel/llvm" ]; then
+llvm_manifest=$target_dir/var/db/xenz/installed/sys-devel/llvm
+if [ -s "$llvm_manifest" ]; then
 	while IFS= read -r path; do
 		[ -n "$path" ] || continue
 		rm -f "$target_dir/$path"
-	done < "$target_dir/var/db/xenz/installed/sys-devel/llvm"
-	rm -f "$target_dir/var/db/xenz/installed/sys-devel/llvm"
-	rm -f "$target_dir/var/db/xenz/build-env/sys-devel/llvm"
+	done < "$llvm_manifest"
 fi
+# Remove LLVM files even when the installed manifest was incomplete, so the
+# live image never carries the build-only LLVM toolchain.
+rm -rf "$target_dir/usr/include/llvm" "$target_dir/usr/include/llvm-c" \
+	"$target_dir/usr/include/clang" "$target_dir/usr/include/clang-c" \
+	"$target_dir/usr/include/lld" "$target_dir/usr/lib/clang" \
+	"$target_dir/usr/lib/cmake/llvm" "$target_dir/usr/lib/cmake/clang" \
+	"$target_dir/usr/lib/cmake/lld" "$target_dir/usr/lib/libscanbuild" \
+	"$target_dir/usr/lib/libear" "$target_dir/usr/share/clang" \
+	"$target_dir/usr/share/scan-build" "$target_dir/usr/share/scan-view" \
+	"$target_dir/usr/share/opt-viewer"
+rm -f "$target_dir"/usr/lib/libLLVM* "$target_dir"/usr/lib/libclang* \
+	"$target_dir"/usr/lib/libLTO* "$target_dir"/usr/lib/liblld* \
+	"$target_dir"/usr/lib/libRemarks*
+for llvm_path in "$target_dir"/usr/bin/clang "$target_dir"/usr/bin/clang++ \
+	"$target_dir"/usr/bin/clang-* "$target_dir"/usr/bin/llvm-* \
+	"$target_dir"/usr/bin/opt "$target_dir"/usr/bin/llc \
+	"$target_dir"/usr/bin/lli "$target_dir"/usr/bin/lld \
+	"$target_dir"/usr/bin/lld-link "$target_dir"/usr/bin/ld.lld \
+	"$target_dir"/usr/bin/ld64.lld "$target_dir"/usr/bin/wasm-ld \
+	"$target_dir"/usr/bin/dsymutil "$target_dir"/usr/bin/sancov \
+	"$target_dir"/usr/bin/sanstats "$target_dir"/usr/bin/scan-build \
+	"$target_dir"/usr/bin/scan-build-py "$target_dir"/usr/bin/scan-view \
+	"$target_dir"/usr/bin/git-clang-format "$target_dir"/usr/bin/hmaptool \
+	"$target_dir"/usr/bin/diagtool "$target_dir"/usr/bin/analyze-build \
+	"$target_dir"/usr/bin/intercept-build "$target_dir"/usr/bin/offload-arch \
+	"$target_dir"/usr/bin/amdgpu-arch "$target_dir"/usr/bin/nvptx-arch \
+	"$target_dir"/usr/bin/llubi "$target_dir"/usr/bin/reduce-chunk-list \
+	"$target_dir"/usr/bin/verify-uselistorder \
+	"$target_dir"/usr/libexec/ccc-analyzer \
+	"$target_dir"/usr/libexec/c++-analyzer \
+	"$target_dir"/usr/libexec/analyze-c++ \
+	"$target_dir"/usr/libexec/analyze-cc \
+	"$target_dir"/usr/libexec/intercept-c++ \
+	"$target_dir"/usr/libexec/intercept-cc \
+	"$target_dir"/usr/share/man/man1/scan-build.1; do
+	[ -e "$llvm_path" ] || [ -L "$llvm_path" ] || continue
+	case "${llvm_path##*/}" in
+		llvm-spirv) continue ;;
+	esac
+	rm -f "$llvm_path"
+done
+rm -f "$llvm_manifest" \
+	"$target_dir/var/db/xenz/build-env/sys-devel/llvm"
+find "$target_dir/usr" -depth -type d -empty -delete 2>/dev/null || true
+if find "$target_dir/usr/bin" -maxdepth 1 \( -name 'clang*' -o -name 'llvm-*' \) \
+	! -name 'llvm-spirv' | grep -q . || [ -d "$target_dir/usr/lib/clang" ] ||
+	[ -d "$target_dir/usr/include/llvm" ] || [ -d "$target_dir/usr/include/clang" ]; then
+	echo "xenzmil post-build: LLVM files remain in the live image" >&2
+	exit 1
+fi
+# Keep only files the live x86-64 system needs at runtime. Documentation,
+# translations, Python test files, example wallpapers, and firmware for
+# non-x86 SoCs are left out of the image.
+rm -rf "$target_dir/usr/lib/python3.14/test" \
+	"$target_dir/usr/lib/python3.14/idlelib" \
+	"$target_dir/usr/lib/python3.14/tkinter" \
+	"$target_dir/usr/share/man" "$target_dir/usr/share/info" \
+	"$target_dir/usr/share/doc" "$target_dir/usr/share/locale" \
+	"$target_dir/usr/share/hypr"/wall*.png \
+	"$target_dir/usr/lib/firmware/dpaa2" \
+	"$target_dir/usr/lib/firmware/ti" \
+	"$target_dir/usr/lib/firmware/ti-connectivity"
+if [ -d "$target_dir/usr/lib/firmware/qcom" ]; then
+	find "$target_dir/usr/lib/firmware/qcom" -mindepth 1 -maxdepth 1 \
+		! -name aic100 -exec rm -rf {} +
+fi
+find "$target_dir/usr" -depth -type d -empty -delete 2>/dev/null || true
 ln -sfn dash "$target_dir/usr/bin/sh"
 # Make sure the base system account and shell files include the bash shell
 # and the dhcpcd service user.

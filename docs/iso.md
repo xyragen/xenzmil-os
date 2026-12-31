@@ -26,7 +26,7 @@ userland: Bash, coreutils, Dash, file, kbd, kmod, less, nano, Git, networking
 tools, disk tools (util-linux, e2fsprogs, dosfstools, gptfdisk, parted), the
 seed-compiler build tools (Perl, Python, make, Meson, Ninja, OpenRC, pkgconf,
 procps, zstd), and the sys-libs library recipes they need. The extra set adds
-the full firmware tree (`sys-kernel/linux-firmware`), the Wayland and X11
+the firmware tree for x86-64 hardware (`sys-kernel/linux-firmware`), the Wayland and X11
 desktop stack (Wayland, wlroots, Sway, Foot, swaybg, Mesa, PipeWire,
 WirePlumber, the font stack, Xorg server, X11 libraries, and the input driver),
 CMake, and their supporting libraries;
@@ -78,10 +78,14 @@ and index snapshot is kept in `/var/cache/xenz/pkgs`; `xenz sync` clones the
 upstream repositories into `/var/db/xenz/index` and `/var/db/xenz/pkgs`.
 - `/docs/README.md`, `/docs/setup.md`, and `/docs/quick-install.md`
 
-The post-build hook keeps the full `/usr/lib/firmware` tree in the target
-root. LLVM is built in `xenz-root` because Mesa needs it at build time. Its
-files, manifest, and build environment snapshot are then removed from the live
-target root to keep the image small. The resulting ISO is about 1.3 GiB.
+The post-build hook keeps the `/usr/lib/firmware` tree for x86-64 hardware in
+the target root and leaves out firmware for non-x86 SoCs. LLVM is built in
+`xenz-root` because Mesa needs it at build time. Its files, manifest, and
+build environment snapshot are then removed from the live target root. The
+post-build hook also leaves the build tree (`/var/db/xenz/build`), manuals,
+translations, Python test files, example wallpapers, and LLVM headers,
+tools, and static libraries out of the live root. The resulting ISO is about
+1.2 GiB.
 
 It leaves out syslinux, memtest86+, a second fallback kernel, a 32-bit UEFI
 loader, a Gentoo portage tree, and LLVM binaries because XenzmilOS does not

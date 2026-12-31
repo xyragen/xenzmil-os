@@ -1,8 +1,8 @@
 # Packages needed for a first Xenzmil install
 
 This is the package-recipe checklist for a minimal, bootable, source-buildable
-Xenzmil system. The live ISO now also builds the desktop stack and the full
-firmware tree. Add each recipe under
+Xenzmil system. The live ISO now also builds the desktop stack and the
+x86-64 firmware tree. Add each recipe under
 `xenz-pkg-repo/<category>/<name>/` with `pkg_config.yml` and
 `dependencies.yml`. Keep package build commands compatible with the Xenz
 `DESTDIR` staging directory and declare direct build and runtime dependencies.

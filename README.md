@@ -43,7 +43,7 @@ dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`),
 parted, and popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant,
 and libnl. Init and boot use OpenRC with active `udev` and `dhcpcd` services,
 shadow, PAM, eudev, kbd, kmod, dracut, GRUB, the Linux kernel, and Linux
-headers. The live root also carries the full Linux firmware tree, a broader kernel
+headers. The live root also carries Linux firmware for common x86-64 hardware, a broader kernel
 configuration (storage, USB, DRM graphics, HDA/USB audio, Ethernet, Wi-Fi, and
 Bluetooth drivers), and the Wayland and X11 desktop stack: Wayland, wlroots,
 Sway, Hyprland, Foot, swaybg, Mesa, PipeWire, WirePlumber, the font stack,
@@ -52,8 +52,9 @@ wofi, grim, slurp, wl-clipboard, mako, swaylock, swayidle, wlogout,
 brightnessctl, playerctl) and Hyprland companions (hyprlock, hypridle,
 hyprpicker) are included. Hardware tools include pciutils and lm-sensors.
 LLVM is built for Mesa during the image build, then left out of
-the live root because its tools and static libraries are large. The ISO is
-about 1.3 GiB. `xenz sync` can advance the configured repository checkouts
+the live root because its tools and static libraries are large. Build work
+directories, documentation, Python test files, and non-x86 firmware also stay
+out of the live root. The ISO is about 1.2 GiB. `xenz sync` can advance the configured repository checkouts
 along their upstream branches, and `xenz pkg --install` builds and installs
 recipes into a target root. Local overlay recipes override target root recipes,
 `--chroot` runs package build steps inside the target root, and `xenz gen

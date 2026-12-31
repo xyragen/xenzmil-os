@@ -83,6 +83,10 @@ iso_input_signature() {
 }
 
 if [ ! -d "$buildroot_source/.git" ]; then
+	if [ -L "$buildroot_source" ] && [ ! -e "$buildroot_source" ]; then
+		echo "build-iso: removing broken buildroot-src link" >&2
+		rm -f "$buildroot_source"
+	fi
 	if [ -e "$buildroot_source" ]; then
 		echo "build-iso: buildroot-src exists but is not a Git checkout" >&2
 		exit 1

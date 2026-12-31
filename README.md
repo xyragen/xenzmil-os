@@ -75,9 +75,14 @@ compiler. It includes:
   Meson, Ninja, patch, pkgconf, texinfo, Python, Perl, Lua, and CMake.
 - Disk and filesystem tools: util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`),
   e2fsprogs, dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`,
-  `fixparts`), and parted.
-- Networking: dhcpcd, iproute2, iputils, wpa_supplicant, libnl, curl, and
-  ca-certificates.
+  `fixparts`), parted, xfsprogs (`mkfs.xfs`, `xfs_repair`), btrfs-progs
+  (`mkfs.btrfs`), cryptsetup, LVM2 (`pvcreate`, `vgcreate`, `lvcreate`), and
+  mdadm.
+- Networking: dhcpcd, iproute2, iputils, wpa_supplicant, libnl, curl,
+  ca-certificates, OpenSSH (`ssh`, `sshd`), BIND tools (`dig`, `nslookup`),
+  nftables (`nft`), ethtool, iw, rfkill, bridge-utils (`brctl`), and iperf3.
+- System tools: ccache, doas, eselect, acpid, chrony, man-db, man-pages,
+  screen, tmux, htop, iotop, lsof, strace, and sysstat.
 - Boot and init: OpenRC, shadow, PAM, eudev, kbd, kmod, dracut, GRUB, and the
   Linux kernel and headers.
 - Firmware for common x86-64 hardware.
@@ -87,7 +92,8 @@ compiler. It includes:
 - Sway tools: Waybar, wofi, grim, slurp, wl-clipboard, mako, swaylock,
   swayidle, wlogout, brightnessctl, and playerctl.
 - Hyprland tools: hyprlock, hypridle, and hyprpicker.
-- Hardware tools: pciutils (`lspci`, `setpci`) and lm-sensors.
+- Hardware tools: pciutils (`lspci`, `setpci`), lm-sensors, dmidecode,
+  lshw, and smartmontools.
 
 LLVM is built for Mesa during the ISO build and then removed from the live
 root, along with build work directories, manuals, translations, Python test

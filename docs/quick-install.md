@@ -175,13 +175,12 @@ XenzmilOS kernel supports ext4, XFS, and Btrfs.
 | Filesystem | Live image tools | When to use it |
 | --- | --- | --- |
 | ext4 | `mkfs.ext4`, `fsck.ext4` included | Default; simplest choice |
-| XFS | Not included by default | Use only if you install `xfsprogs` first |
-| Btrfs | Not included by default | Use only if you install `btrfs-progs` first |
+| XFS | `mkfs.xfs`, `xfs_repair` included | Use `mkfs.xfs -f -L xenzmil-root "$part2"` |
+| Btrfs | `mkfs.btrfs` included | Use `mkfs.btrfs -f -L xenzmil-root "$part2"` |
 
-The live image does not include `mkfs.xfs` or `mkfs.btrfs` by default. Use ext4
-as shown here unless you install the matching tools first. If you choose
-another filesystem, use its tools to format the partition and replace `ext4`
-with its type in the `/etc/fstab` step later.
+The live image includes `mkfs.xfs` and `mkfs.btrfs`. This guide uses ext4 as
+shown here; if you choose another filesystem, use its tools to format the
+partition and replace `ext4` with its type in the `/etc/fstab` step later.
 
 Format the root partition with ext4:
 

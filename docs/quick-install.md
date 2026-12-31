@@ -13,8 +13,13 @@ Before you begin, make sure you have:
 
 - An x86-64 machine or virtual machine that boots via UEFI or Legacy BIOS.
 - The XenzmilOS live image on a USB stick or virtual optical drive.
-- At least 8 GiB of free space on the target disk. More space is better if you
-  plan to build large packages such as the kernel and desktop software.
+- A virtual disk of at least 40 GiB. The kernel and base packages are compiled
+  from source; 8 GiB is not a practical installation target.
+- For VirtualBox, use 8 GiB RAM, 2 or 4 virtual CPUs, a 40 GiB dynamically
+  allocated SATA disk, and a NAT network adapter. More RAM and disk space help.
+- Attach the XenzmilOS ISO to the virtual optical drive. VirtualBox defaults to
+  Legacy BIOS; leave **Enable EFI** disabled unless you intentionally want to
+  follow the UEFI partition and bootloader instructions.
 - Network access. Package sources are fetched from upstream Git repositories,
   and building the base system from source takes time.
 
@@ -45,6 +50,16 @@ that you set in earlier steps.
 
 ## 1. Boot the live image
 
+### VirtualBox settings
+
+For a straightforward test VM, create a Linux 64-bit virtual machine with
+8 GiB of RAM, 2 virtual CPUs, a 40 GiB dynamically allocated SATA disk, and
+one NAT network adapter. Attach the XenzmilOS ISO to the optical drive. Leave
+**System → Motherboard → Enable EFI** unchecked for the default Legacy BIOS
+path. If you enable EFI, keep it enabled for every boot and use the UEFI
+partition and GRUB instructions instead. Do not switch firmware modes after
+partitioning the virtual disk.
+
 Boot the live image on the target machine. The GRUB menu has one entry,
 `XenzmilOS live`. It boots on both BIOS and x86-64 UEFI systems, and starts a
 login prompt on the video console (`tty1`) and on the serial console (`ttyS0`,
@@ -74,7 +89,12 @@ ip addr
 
 The live root is a RAM overlay, so changes to the live system are lost on
 reboot. The target disk is mounted and modified directly by the install
-commands below.
+commands below. Start a strict shell so a failed command stops the procedure
+instead of allowing later steps to run against an incomplete installation:
+
+```sh
+set -e
+```
 
 ## 2. Partition the disk
 
@@ -84,18 +104,19 @@ Find the disk where XenzmilOS will be installed:
 lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
 ```
 
-In the examples below, the disk is `/dev/vda` and its partitions are
-`/dev/vda1` and `/dev/vda2`. Set variables for your disk:
+In VirtualBox with a SATA virtual disk, the disk is normally `/dev/sda`.
+A VirtIO disk is usually `/dev/vda`. Confirm the name in `lsblk`; do not assume
+it. For the common VirtualBox SATA setup, set:
 
 ```sh
-disk=/dev/vda
-part1=/dev/vda1
-part2=/dev/vda2
+disk=/dev/sda
+part1=/dev/sda1
+part2=/dev/sda2
 ```
 
-Replace `/dev/vda` with your disk, for example `/dev/sda`. If the disk name
-ends in a digit, such as `/dev/nvme0n1` or `/dev/mmcblk0`, the partition names
-add a `p`: `/dev/nvme0n1p1` and `/dev/nvme0n1p2`.
+For `/dev/vda`, use `/dev/vda1` and `/dev/vda2`. If the disk name ends in a
+digit, such as `/dev/nvme0n1` or `/dev/mmcblk0`, partition names add a `p`,
+for example `/dev/nvme0n1p1` and `/dev/nvme0n1p2`.
 
 Choose the partition layout that matches the firmware of the target machine:
 UEFI or Legacy BIOS. Do not mix the two layouts.
@@ -394,10 +415,14 @@ USE="-systemd"
 EOF
 ```
 
-Change `MAKEOPTS` to match the target CPU count. The `[repos]` section points
-to the upstream repositories and the offline snapshot. `make.conf` selects the
-seed compiler paths. After you install the native toolchain recipes, change
-`CC`, `CXX`, and `LD` to `gcc`, `g++`, and `ld`.
+Set `MAKEOPTS` to a conservative value for the VM (for example `-j2` with
+2 virtual CPUs). The kernel and GRUB recipes also use the CPU count reported by
+`getconf`, so configure the VM's CPU count before installation. The `[repos]`
+section points to the upstream repositories and the offline snapshot.
+`make.conf` selects the seed compiler paths. The kernel package recipe pins
+Linux 7.4; keep the displayed `[kernel] version` in sync with that recipe if
+you change the recipe later. After installing the native toolchain recipes,
+change `CC`, `CXX`, and `LD` to `gcc`, `g++`, and `ld`.
 
 ## 5. Install the base system
 
@@ -406,7 +431,9 @@ dependencies automatically and installs dependencies before the package you
 request. A package that already has an installed manifest is skipped, so if a
 build fails, fix the error and run the loop again.
 
-Install the base package set:
+Install the base package set. Because `set -e` was enabled in step 1, the
+loop stops immediately if any package fails; fix that error before continuing.
+Already installed packages are skipped when you rerun the loop.
 
 ```sh
 for package in \
@@ -573,7 +600,8 @@ install -Dm644 "/mnt/xenzmil/usr/lib/modules/$kernel_release/vmlinuz" \
   /mnt/xenzmil/boot/vmlinuz-linux
 ```
 
-Check that `kernel_release` is not empty before you continue.
+Check that `kernel_release` is not empty before you continue. If the value is
+blank, stop here: the kernel package did not install its image successfully.
 
 ### Build the initramfs
 
@@ -589,7 +617,9 @@ done
 chroot /mnt/xenzmil /bin/sh -c "dracut --force --kver '$kernel_release' /boot/initramfs-linux.img"
 ```
 
-The initramfs is written to `/boot/initramfs-linux.img`.
+The initramfs is written to `/boot/initramfs-linux.img`. If dracut reports
+missing devices or mount information, verify that all three bind mounts
+succeeded and that the target contains `/usr/lib/modules/$kernel_release`.
 
 ### Write the GRUB configuration
 

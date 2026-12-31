@@ -79,14 +79,19 @@ snapshot and commands are documented in the sibling `xenz-util` repository.
 
 The ISO also contains:
 
-- `/docs/quick-install.md`
+- `/docs/README.md`, `/docs/quick-install.md`, `/docs/setup.md`, `/docs/iso.md`
+- `/docs/xenz-util/README.md` and `/docs/xenz-util/` docs files
+
+The live root also contains the same files in the standard doc folders:
+
+- `/usr/share/doc/xenzmil/` for the OS docs
+- `/usr/share/doc/xenz-util/` for the package manager docs
 
 The post-build hook keeps the `/usr/lib/firmware` tree for x86-64 hardware in
 the target root and leaves out firmware for non-x86 SoCs. LLVM is built in
 `xenz-root` because Mesa needs it at build time. Its files, manifest, and
-build environment snapshot are then removed from the live target root. The
-post-build hook also leaves the build tree (`/var/db/xenz/build`), manuals,
-translations, Python test files, example wallpapers, and LLVM headers,
+build environment snapshot are then removed from the live target root. The post-build hook also leaves the build tree (`/var/db/xenz/build`), package
+manuals, translations, Python test files, example wallpapers, and LLVM headers,
 tools, and static libraries out of the live root. The resulting ISO is about
 1.2 GiB.
 

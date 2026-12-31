@@ -80,6 +80,17 @@ lost on reboot.
 
 Run `sync` before you reboot so disk data is flushed.
 
+## Documentation in the live image
+
+The live system has two separate doc folders:
+
+- `/usr/share/doc/xenzmil/` holds the OS docs: `README.md`,
+  `quick-install.md`, `setup.md`, and `iso.md`.
+- `/usr/share/doc/xenz-util/` holds the package manager docs: `README.md`,
+  `usage.md`, `cli.md`, `configuration.md`, and `package-index.md`.
+
+The ISO also has these files under `/docs/` and `/docs/xenz-util/`.
+
 ## Live image contents
 
 The live image includes a base shell and userland, disk and filesystem tools,
@@ -95,11 +106,13 @@ The live image includes the `xenz` package manager and an offline recipe and
 index snapshot in `/var/cache/xenz/pkgs`. Package manager usage, configuration,
 and repository commands are documented in the sibling `xenz-util` repository:
 
-- `xenz-util/README.md`
-- `xenz-util/docs/usage.md`
-- `xenz-util/docs/cli.md`
-- `xenz-util/docs/configuration.md`
-- `xenz-util/docs/package-index.md`
+These are installed in the live system under `/usr/share/doc/xenz-util/`:
+
+- `/usr/share/doc/xenz-util/README.md`
+- `/usr/share/doc/xenz-util/usage.md`
+- `/usr/share/doc/xenz-util/cli.md`
+- `/usr/share/doc/xenz-util/configuration.md`
+- `/usr/share/doc/xenz-util/package-index.md`
 
 The live configuration is `/etc/xenz/xenz.conf` with build settings in
 `/etc/xenz/build/make.conf`. The live configuration points the compiler

@@ -18,6 +18,7 @@ workspace_root=$(dirname -- "$repo_root")
 package_repo=$workspace_root/xenz-pkg-repo
 index_repo=$workspace_root/xenzmil-index
 packagepatch_root=$workspace_root/pakpatch
+xenz_util_root=$workspace_root/xenz-util
 buildroot_host=$(CDPATH= cd -- "$target_dir/../host" && pwd -P)
 build_root=$(CDPATH= cd -- "$target_dir/../xenz-root" 2>/dev/null && pwd -P || true)
 cache_dir=$target_dir/var/cache/xenz/pkgs
@@ -25,7 +26,7 @@ bootstrap_host=$target_dir/usr/libexec/xenz/bootstrap/host
 
 for required_path in "$package_repo" "$index_repo/scripts/indexPackages.lua" \
 	"$packagepatch_root/bin/packagepatch" "$packagepatch_root/src" \
-	"$repo_root/scripts/build-base-packages.sh"; do
+	"$xenz_util_root/README.md" "$repo_root/scripts/build-base-packages.sh"; do
 	if [ ! -e "$required_path" ]; then
 		echo "xenzmil post-build: required path not found: $required_path" >&2
 		exit 1
@@ -174,7 +175,7 @@ if find "$target_dir/usr/bin" -maxdepth 1 \( -name 'clang*' -o -name 'llvm-*' \)
 	echo "xenzmil post-build: LLVM files remain in the live image" >&2
 	exit 1
 fi
-# Keep only files the live x86-64 system needs at runtime. Documentation,
+# Keep only files the live x86-64 system needs at runtime. Package manuals,
 # translations, Python test files, example wallpapers, and firmware for
 # non-x86 SoCs are left out of the image.
 rm -rf "$target_dir/usr/lib/python3.14/test" \
@@ -191,6 +192,16 @@ if [ -d "$target_dir/usr/lib/firmware/qcom" ]; then
 		! -name aic100 -exec rm -rf {} +
 fi
 find "$target_dir/usr" -depth -type d -empty -delete 2>/dev/null || true
+# Install the OS docs and the separate xenz-util docs in the live root so they
+# are readable from the running live system.
+mkdir -p "$target_dir/usr/share/doc/xenzmil" "$target_dir/usr/share/doc/xenz-util"
+for doc in "$repo_root/README.md" "$repo_root/docs/quick-install.md" \
+	"$repo_root/docs/setup.md" "$repo_root/docs/iso.md"; do
+	cp "$doc" "$target_dir/usr/share/doc/xenzmil/"
+done
+for doc in "$xenz_util_root/README.md" "$xenz_util_root"/docs/*.md; do
+	cp "$doc" "$target_dir/usr/share/doc/xenz-util/"
+done
 ln -sfn dash "$target_dir/usr/bin/sh"
 # Make sure the base system account and shell files include the bash shell
 # and the dhcpcd service user.

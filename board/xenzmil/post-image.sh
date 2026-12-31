@@ -42,7 +42,7 @@ done
 
 rm -rf "$iso_dir" "$initramfs_dir"
 mkdir -p "$iso_dir/boot/grub" \
-	"$iso_dir/EFI/BOOT" "$iso_dir/x86_64" "$iso_dir/docs" \
+	"$iso_dir/EFI/BOOT" "$iso_dir/x86_64" "$iso_dir/docs/xenz-util" \
 	"$initramfs_dir/dev" "$initramfs_dir/proc" "$initramfs_dir/sys" \
 	"$initramfs_dir/cdrom" "$initramfs_dir/lower" \
 	"$initramfs_dir/overlay" "$initramfs_dir/newroot" \
@@ -74,7 +74,14 @@ cp "$binaries_dir/efi-part/EFI/BOOT/bootx64.efi" \
 	"$iso_dir/EFI/BOOT/BOOTx64.EFI"
 cp "$binaries_dir/efi-part/EFI/BOOT/grub.cfg" \
 	"$iso_dir/EFI/BOOT/grub.cfg"
-cp "$repo_root/docs/quick-install.md" "$iso_dir/docs/quick-install.md"
+for doc in "$repo_root/README.md" "$repo_root/docs/quick-install.md" \
+	"$repo_root/docs/setup.md" "$repo_root/docs/iso.md"; do
+	cp "$doc" "$iso_dir/docs/"
+done
+for doc in "$repo_root/../xenz-util/README.md" \
+	"$repo_root/../xenz-util"/docs/*.md; do
+	cp "$doc" "$iso_dir/docs/xenz-util/"
+done
 
 dd if=/dev/zero of="$iso_dir/boot/fat.efi" bs=1M count=2 status=none
 "$host_dir/sbin/mkfs.vfat" "$iso_dir/boot/fat.efi" >/dev/null

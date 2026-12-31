@@ -23,6 +23,10 @@ separate `xenz-util` repository (`README.md`, `docs/usage.md`, `docs/cli.md`,
 `docs/configuration.md`). This guide shows only the commands needed to install
 the operating system.
 
+On the live system, the OS docs are in `/usr/share/doc/xenzmil/` and the
+package manager docs are in `/usr/share/doc/xenz-util/`. The ISO stores the same
+files under `/docs/` and `/docs/xenz-util/`.
+
 Keep the same root shell open for the whole installation. Later steps reuse the
 variables `$disk`, `$part1`, `$part2`, `$root_uuid`, and `$kernel_release`
 that you set in earlier steps.
@@ -246,6 +250,17 @@ cp -a /usr/libexec/xenz/bootstrap /mnt/xenzmil/usr/libexec/xenz/bootstrap
 bootstrap directory holds the seed C and C++ compiler and linker from the live
 image. The target system uses this seed compiler until you install the native
 binutils, glibc, and GCC recipes with `--chroot`.
+
+### Copy the documentation
+
+Copy the OS docs and the separate package manager docs into the target root so
+they are available after you boot the installed system:
+
+```sh
+mkdir -p /mnt/xenzmil/usr/share/doc/xenzmil /mnt/xenzmil/usr/share/doc/xenz-util
+cp -a /usr/share/doc/xenzmil/. /mnt/xenzmil/usr/share/doc/xenzmil/
+cp -a /usr/share/doc/xenz-util/. /mnt/xenzmil/usr/share/doc/xenz-util/
+```
 
 ### Create the merged `/usr` layout
 

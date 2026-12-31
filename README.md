@@ -22,8 +22,8 @@ The root filesystem is stored as a compressed squashfs image at
 `/x86_64/airootfs.sfs`. The kernel and initramfs use the standard boot paths
 `/boot/vmlinuz-linux` and `/boot/initramfs-linux.img`.
 `/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` provide BIOS boot, and
-`/EFI/BOOT/BOOTx64.EFI` provides x86-64 UEFI boot. `/docs` holds the README,
-the setup guide, and the quick install guide. A small static initramfs
+`/EFI/BOOT/BOOTx64.EFI` provides x86-64 UEFI boot. `/docs` holds the manual
+install guide. A small static initramfs
 (`board/xenzmil/live-init.c`) mounts the image read-only through a loop
 device, layers a tmpfs overlay over it, and starts OpenRC in the merged root.
 If a block device carries an ext4 filesystem labeled `xenzmil-persist`, the
@@ -68,6 +68,5 @@ command for the full native bootstrap sequence, alternative init switching,
 binary package archives, and generation based GRUB entries.
 
 See [the setup guide](docs/setup.md) for how to boot and use the live image,
-and [the bootstrap package checklist](docs/bootstrap-packages.md) for the
-missing recipes needed for a first installed system and the intended build
-order.
+and [the manual install guide](docs/quick-install.md) for the disk install
+steps.

@@ -74,8 +74,6 @@ cp "$binaries_dir/efi-part/EFI/BOOT/bootx64.efi" \
 	"$iso_dir/EFI/BOOT/BOOTx64.EFI"
 cp "$binaries_dir/efi-part/EFI/BOOT/grub.cfg" \
 	"$iso_dir/EFI/BOOT/grub.cfg"
-cp "$repo_root/README.md" "$iso_dir/docs/README.md"
-cp "$repo_root/docs/setup.md" "$iso_dir/docs/setup.md"
 cp "$repo_root/docs/quick-install.md" "$iso_dir/docs/quick-install.md"
 
 dd if=/dev/zero of="$iso_dir/boot/fat.efi" bs=1M count=2 status=none

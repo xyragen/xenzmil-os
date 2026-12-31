@@ -76,7 +76,7 @@ An ext4 filesystem labeled `xenzmil-persist` on an attached disk is used as
 the writable overlay, so live changes survive a reboot. The offline recipe
 and index snapshot is kept in `/var/cache/xenz/pkgs`; `xenz sync` clones the
 upstream repositories into `/var/db/xenz/index` and `/var/db/xenz/pkgs`.
-- `/docs/README.md`, `/docs/setup.md`, and `/docs/quick-install.md`
+- `/docs/quick-install.md`
 
 The post-build hook keeps the `/usr/lib/firmware` tree for x86-64 hardware in
 the target root and leaves out firmware for non-x86 SoCs. LLVM is built in

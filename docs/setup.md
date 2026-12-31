@@ -117,8 +117,8 @@ The native toolchain recipes and the `sys-devel/binutils-bootstrap` and
 `xenz pkg --install` or `xenz config --rebuild` to run build and install steps
 inside a chroot of the target root, so the target root's own compiler and
 libraries are used. An automatic command that runs the whole native bootstrap
-sequence is not ready yet. See
-[the bootstrap package checklist](bootstrap-packages.md) for the stage order.
+sequence is not ready yet. The xenz-pkg-repo README lists the native toolchain
+recipes and their build conditions.
 
 XenzmilOS has no disk installer. You partition and mount a disk by hand,
 write `/etc/xenz/xenz.conf` and `/etc/xenz/build/make.conf`, install packages

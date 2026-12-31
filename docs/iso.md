@@ -35,9 +35,19 @@ Buildroot's Bash, coreutils, Dash, and Perl are disabled in the defconfig, and
 The build uses the real seed compiler binaries and a small target runner for
 target binaries that must run during cross builds, such as the Python build.
 The seed compiler rebuild key covers only the toolchain settings in the
-defconfig, so package and image changes do not rebuild the compiler. Installed packages have manifests under
-`var/db/xenz/installed`, so later builds skip recipes that are already in
-`xenz-root`; remove that directory to rebuild the base set.
+defconfig, so package and image changes do not rebuild the compiler. Installed
+packages have manifests under `var/db/xenz/installed`, and
+`scripts/build-base-packages.sh` saves a build signature for each installed
+recipe under `buildroot-output/xenz-recipe-state`. A later build rebuilds only
+packages whose build recipe changed (`pkg_config.yml`, patches, or other recipe
+files except `dependencies.yml`) and packages with a missing manifest;
+dependency-only changes update the index without a package rebuild. Remove a
+recipe signature or an installed manifest to force that package to rebuild.
+`scripts/build-iso.sh` also hashes the ISO inputs (Buildroot settings, board
+files, recipes, `xenz-util`, `pakpatch`, the index script, docs, and installed
+manifests) and skips Buildroot and the ISO build when the saved
+`buildroot-output/.xenz-iso-inputs` signature matches and the ISO exists.
+Remove the stamp or change an input to rebuild the ISO.
 
 OpenRC starts through the `/sbin/init` link to `openrc-init` installed by the
 `sys-apps/openrc` recipe. The OpenRC overlay patch changes its agetty service

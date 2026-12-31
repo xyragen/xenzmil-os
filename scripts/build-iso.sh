@@ -19,6 +19,12 @@ buildroot_commit=fdd5941e9753447802dc5fdcd67da3fc31f86659
 buildroot_url=https://gitlab.com/buildroot.org/buildroot.git
 external_link=$buildroot_source/board/xenzmil
 iso_name=xenzmil-os-x86_64-mainline0.1.iso
+package_repo=$workspace_root/xenz-pkg-repo
+index_repo=$workspace_root/xenzmil-index
+packagepatch_root=$workspace_root/pakpatch
+xenz_util_root=$workspace_root/xenz-util
+build_root=$buildroot_output/xenz-root
+iso_stamp=$buildroot_output/.xenz-iso-inputs
 
 need_command() {
 	if ! command -v "$1" >/dev/null 2>&1; then
@@ -39,10 +45,42 @@ for sibling in xenz-util xenz-pkg-repo xenzmil-index pakpatch; do
 	fi
 done
 
-cmake -S "$workspace_root/xenz-util" -B "$repo_root/build/xenz-util" \
-	-DBUILD_TESTING=OFF >/dev/null
-cmake --build "$repo_root/build/xenz-util" \
-	-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}" >/dev/null
+# Hashes every input that changes the ISO contents: Buildroot settings, board
+# files, live package recipes, xenz-util, pakpatch, the indexer, docs, and the
+# installed package manifests. An unchanged signature skips the whole rebuild.
+iso_input_signature() {
+	{
+		printf 'buildroot %s\n' "$buildroot_commit"
+		(
+			cd "$repo_root" || exit 1
+			find board/xenzmil configs package -type f -print0 |
+				LC_ALL=C sort -z | xargs -0 -r sha256sum
+			sha256sum Config.in external.desc external.mk README.md \
+				scripts/build-base-packages.sh scripts/build-iso.sh docs/*.md
+		)
+		(
+			cd "$package_repo" || exit 1
+			find */ -type f -print0 | LC_ALL=C sort -z |
+				xargs -0 -r sha256sum
+		)
+		sha256sum "$index_repo/scripts/indexPackages.lua"
+		(
+			cd "$packagepatch_root" || exit 1
+			find bin src -type f -print0 | LC_ALL=C sort -z |
+				xargs -0 -r sha256sum
+		)
+		(
+			cd "$xenz_util_root" || exit 1
+			find . \( -path ./.git -o -path ./build -o -path ./.agent \) \
+				-prune -o -type f -print0 | LC_ALL=C sort -z |
+				xargs -0 -r sha256sum
+		)
+		if [ -d "$build_root/var/db/xenz/installed" ]; then
+			find "$build_root/var/db/xenz/installed" -type f \
+				-printf '%P %T@ %s\n' | LC_ALL=C sort
+		fi
+	} | sha256sum | awk '{print $1}'
+}
 
 if [ ! -d "$buildroot_source/.git" ]; then
 	if [ -e "$buildroot_source" ]; then
@@ -75,6 +113,27 @@ if [ ! -e "$buildroot_source/board/xenzmil/grub-efi.cfg" ]; then
 	cp "$repo_root/board/xenzmil/grub-efi.cfg" \
 		"$buildroot_source/board/xenzmil/grub-efi.cfg"
 fi
+
+iso_inputs=$(iso_input_signature)
+previous_iso_inputs=
+if [ -f "$iso_stamp" ]; then
+	previous_iso_inputs=$(cat "$iso_stamp")
+fi
+iso_path=$buildroot_output/images/xenzmil-os.iso
+if [ "$iso_inputs" = "$previous_iso_inputs" ] && [ -s "$iso_path" ]; then
+	if [ ! -s "$repo_root/$iso_name" ] || [ "$iso_path" -nt "$repo_root/$iso_name" ]; then
+		cp "$iso_path" "$repo_root/$iso_name"
+		echo "Updated $repo_root/$iso_name"
+	else
+		echo "ISO is up to date: $repo_root/$iso_name"
+	fi
+	exit 0
+fi
+
+cmake -S "$workspace_root/xenz-util" -B "$repo_root/build/xenz-util" \
+	-DBUILD_TESTING=OFF >/dev/null
+cmake --build "$repo_root/build/xenz-util" \
+	-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}" >/dev/null
 
 make -C "$buildroot_source" O="$buildroot_output" BR2_EXTERNAL="$repo_root" \
 	CFLAGS_FOR_BUILD="-O2 -march=x86-64 -mtune=generic" \
@@ -133,11 +192,13 @@ if [ "$old_bootstrap_signature" != "$bootstrap_signature" ]; then
 		-j"${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
 fi
 
-iso_path=$buildroot_output/images/xenzmil-os.iso
 if [ ! -s "$iso_path" ]; then
 	echo "build-iso: Buildroot did not produce $iso_path" >&2
 	exit 1
 fi
 
 cp "$iso_path" "$repo_root/$iso_name"
+# Save the post-build inputs so the next run skips unchanged work.
+iso_inputs=$(iso_input_signature)
+printf '%s\n' "$iso_inputs" > "$iso_stamp"
 echo "Created $repo_root/$iso_name"

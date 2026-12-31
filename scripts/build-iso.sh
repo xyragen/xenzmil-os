@@ -56,7 +56,8 @@ iso_input_signature() {
 			find board/xenzmil configs package -type f -print0 |
 				LC_ALL=C sort -z | xargs -0 -r sha256sum
 			sha256sum Config.in external.desc external.mk README.md \
-				scripts/build-base-packages.sh scripts/build-iso.sh docs/*.md
+				scripts/build-base-packages.sh scripts/build-iso.sh \
+				scripts/package-closure.lua docs/*.md
 		)
 		(
 			cd "$package_repo" || exit 1

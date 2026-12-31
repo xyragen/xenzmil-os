@@ -20,6 +20,7 @@ xenz_util_root=$workspace_root/xenz-util
 buildroot_output=$repo_root/buildroot-output
 build_root=$buildroot_output/xenz-root
 recipe_state=$buildroot_output/xenz-recipe-state
+package_closure=$repo_root/scripts/package-closure.lua
 xenz_bin=$repo_root/build/xenz-util/xenz
 # Use the real compiler binaries. Buildroot's wrapper rejects native /usr
 # paths that libtool adds during staged installs, such as -L/usr/lib.
@@ -31,7 +32,7 @@ jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
 
 for required_path in "$xenz_bin" "$seed_cc" "$seed_cxx" "$seed_ld" \
 	"$xenz_util_root" "$index_repo/scripts/indexPackages.lua" \
-	"$packagepatch_root/bin/packagepatch"; do
+	"$package_closure" "$packagepatch_root/bin/packagepatch"; do
 	if [ ! -e "$required_path" ]; then
 		echo "build-base-packages: required path not found: $required_path" >&2
 		exit 1
@@ -411,35 +412,47 @@ sys-process/strace
 sys-process/sysstat
 "
 
-# Rebuild only packages whose recipe changed since the last install. Remove
-# old packaged files through xenz so stale files do not remain in xenz-root.
+# Rebuild only packages whose recipe changed since the last install, and
+# restore packages whose manifest is missing. The expected set is the
+# dependency closure of the live package lists. Remove old packaged files
+# through xenz so stale files do not remain in xenz-root.
+expected_packages=$(lua "$package_closure" \
+	"$build_root/var/db/xenz/index/index.yml" "$packagepatch_root" \
+	$tool_packages $base_packages $extra_packages)
 changed_packages=""
-for category in "$package_repo"/*; do
-	[ -d "$category" ] || continue
-	category_name=$(basename -- "$category")
-	for package in "$category"/*; do
-		[ -d "$package" ] || continue
-		package_name=$(basename -- "$package")
-		package_id=$category_name/$package_name
-		manifest=$build_root/var/db/xenz/installed/$package_id
-		[ -f "$manifest" ] || continue
-		state_file=$recipe_state/$package_id
-		signature=$(recipe_build_signature "$package" "$package_id")
-		rebuild=no
-		if [ -f "$state_file" ]; then
-			old_signature=$(cat "$state_file")
-			if [ "$old_signature" != "$signature" ]; then
-				rebuild=yes
-			fi
-		elif recipe_newer_than_manifest "$package" "$package_id" "$manifest"; then
+missing_packages=""
+for package_id in $expected_packages; do
+	category=${package_id%%/*}
+	package_name=${package_id#*/}
+	package=$package_repo/$category/$package_name
+	if [ ! -d "$package" ]; then
+		echo "build-base-packages: recipe not found for $package_id" >&2
+		exit 1
+	fi
+	manifest=$build_root/var/db/xenz/installed/$package_id
+	provided=$build_root/var/db/xenz/provided/$package_id
+	if [ ! -f "$manifest" ]; then
+		if [ ! -f "$provided" ]; then
+			missing_packages="$missing_packages $package_id"
+		fi
+		continue
+	fi
+	state_file=$recipe_state/$package_id
+	signature=$(recipe_build_signature "$package" "$package_id")
+	rebuild=no
+	if [ -f "$state_file" ]; then
+		old_signature=$(cat "$state_file")
+		if [ "$old_signature" != "$signature" ]; then
 			rebuild=yes
 		fi
-		if [ "$rebuild" = yes ]; then
-			echo "Rebuilding $package_id: recipe changed"
-			"$xenz_bin" pkg --remove "$package_id" --root="$build_root" >/dev/null
-			changed_packages="$changed_packages $package_id"
-		fi
-	done
+	elif recipe_newer_than_manifest "$package" "$package_id" "$manifest"; then
+		rebuild=yes
+	fi
+	if [ "$rebuild" = yes ]; then
+		echo "Rebuilding $package_id: recipe changed"
+		"$xenz_bin" pkg --remove "$package_id" --root="$build_root" >/dev/null
+		changed_packages="$changed_packages $package_id"
+	fi
 done
 
 for package_id in $tool_packages; do
@@ -454,9 +467,10 @@ for package_id in $extra_packages; do
 	"$xenz_bin" pkg --install "$package_id" --root="$build_root"
 done
 
-# Rebuild changed packages that are not in the live package lists.
-for package_id in $changed_packages; do
-	if [ ! -f "$build_root/var/db/xenz/installed/$package_id" ]; then
+# Restore changed or missing packages that are not in the live package lists.
+for package_id in $changed_packages $missing_packages; do
+	if [ ! -f "$build_root/var/db/xenz/installed/$package_id" ] &&
+		[ ! -f "$build_root/var/db/xenz/provided/$package_id" ]; then
 		"$xenz_bin" pkg --install "$package_id" --root="$build_root"
 	fi
 done

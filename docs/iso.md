@@ -74,8 +74,11 @@ The ISO uses an Arch-style live layout:
 
 An ext4 filesystem labeled `xenzmil-persist` on an attached disk is used as
 the writable overlay, so live changes survive a reboot. The offline recipe
-and index snapshot is kept in `/var/cache/xenz/pkgs`; `xenz sync` clones the
-upstream repositories into `/var/db/xenz/index` and `/var/db/xenz/pkgs`.
+and index snapshot is kept in `/var/cache/xenz/pkgs`. The package manager
+snapshot and commands are documented in the sibling `xenz-util` repository.
+
+The ISO also contains:
+
 - `/docs/quick-install.md`
 
 The post-build hook keeps the `/usr/lib/firmware` tree for x86-64 hardware in
@@ -94,16 +97,13 @@ need them on the install image.
 The image is a Buildroot live environment with a merged `/usr`. BusyBox, Git,
 Lua, tar, the C++ runtime, and the seed toolchain runtime still come from
 Buildroot. The package index and source recipes are present, but there
-are no prebuilt Xenz binary archives. Xenz can build and install recipes into a
-target root, recipes in `[repos].local_overlay` override target root recipes,
-`--chroot` runs package build steps inside the target root, and `xenz gen
---create` snapshots the installed state with deduplicated content. The native
-binutils, glibc, and GCC recipes and the `sys-devel/binutils-bootstrap` and
-`sys-devel/gcc-bootstrap` recipes are present. The rootfs overlay installs `/etc/xenz/xenz.conf` and
+are no prebuilt binary package archives. The native binutils, glibc, and GCC
+recipes and the `sys-devel/binutils-bootstrap` and `sys-devel/gcc-bootstrap`
+recipes are present. The rootfs overlay installs `/etc/xenz/xenz.conf` and
 `/etc/xenz/build/make.conf` for manual source installation. There is no disk
-installer. Still missing: an
-automatic command for the full native bootstrap sequence, alternative init
-switching, and generation based kernel and GRUB menu updates.
+installer. Package manager usage is documented in the `xenz-util` repository.
+Still missing: an automatic command for the full native bootstrap sequence,
+alternative init switching, and generation based kernel and GRUB menu updates.
 
 Build prerequisites include the Buildroot host tools, CMake, GNU C and C++
 compilers, Lua, Git, rsync, and the sibling `xenz-util`, `xenz-pkg-repo`,

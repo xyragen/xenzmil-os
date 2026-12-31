@@ -1,65 +1,175 @@
-# Manual install guide
+# XenzmilOS installation guide
 
-XenzmilOS is installed by hand from the live image. There is no disk installer.
-This guide installs the base package set and makes the disk bootable. The
-target root is `/mnt/xenzmil/`. Use a disk with at least 8 GiB free. Package
-builds run from source and can take a long time, especially the kernel.
+XenzmilOS has no automatic installer. This guide installs the operating system
+on a disk by hand from the live image. It follows a handbook layout: prepare
+the disk, install a base system from source, configure it, and install the
+bootloader.
 
-## 1. Boot and connect
+Read a section before you run its commands. Replace example disk names with the
+names of your own disks. The mount point for the new system is
+`/mnt/xenzmil/`.
 
-Boot the ISO, log in as `root` with no password, and start the network:
+Before you begin, make sure you have:
+
+- An x86-64 machine or virtual machine that boots via UEFI or Legacy BIOS.
+- The XenzmilOS live image on a USB stick or virtual optical drive.
+- At least 8 GiB of free space on the target disk. More space is better if you
+  plan to build large packages such as the kernel and desktop software.
+- Network access. Package sources are fetched from upstream Git repositories,
+  and building the base system from source takes time.
+
+The `xenz` package manager is used during the install. Its full manual is in the
+separate `xenz-util` repository (`README.md`, `docs/usage.md`, `docs/cli.md`,
+`docs/configuration.md`). This guide shows only the commands needed to install
+the operating system.
+
+## 1. Boot the live image
+
+Boot the live image on the target machine. The GRUB menu has one entry,
+`XenzmilOS live`. It boots on both BIOS and x86-64 UEFI systems, and starts a
+login prompt on the video console (`tty1`) and on the serial console (`ttyS0`,
+115200 baud).
+
+The live system starts OpenRC and enables `udev` and `dhcpcd`. Log in as
+`root` with no password:
+
+```text
+log in: root
+password: (press Enter)
+```
+
+Check that the network is up:
+
+```sh
+ip addr
+ip route
+```
+
+If `dhcpcd` did not start automatically, start it:
 
 ```sh
 rc-service dhcpcd start
 ip addr
 ```
 
-## 2. Partition, format, and mount the target
+The live root is a RAM overlay, so changes to the live system are lost on
+reboot. The target disk is mounted and modified directly by the install
+commands below.
 
-Find the target disk and set its path in a shell variable:
+## 2. Partition the disk
+
+Find the disk where XenzmilOS will be installed:
 
 ```sh
-lsblk
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+```
+
+In the examples below, the disk is `/dev/vda` and its partitions are
+`/dev/vda1` and `/dev/vda2`. Set variables for your disk:
+
+```sh
 disk=/dev/vda
 part1=/dev/vda1
 part2=/dev/vda2
 ```
 
-Replace `/dev/vda` with your disk, for example `/dev/sda`. For a disk name that
-ends in a digit, such as `/dev/nvme0n1`, the partition names are
-`/dev/nvme0n1p1` and `/dev/nvme0n1p2`.
+Replace `/dev/vda` with your disk, for example `/dev/sda`. If the disk name
+ends in a digit, such as `/dev/nvme0n1` or `/dev/mmcblk0`, the partition names
+add a `p`: `/dev/nvme0n1p1` and `/dev/nvme0n1p2`.
 
-For UEFI, make a GPT with an EFI system partition and one root partition:
+Choose the partition layout that matches the firmware of the target machine:
+UEFI or Legacy BIOS. Do not mix the two layouts.
+
+### UEFI layout
+
+A UEFI system needs a small EFI system partition (ESP) formatted as FAT32 and a
+root partition for XenzmilOS. This layout creates a 512 MiB ESP and uses the
+remaining space for the root partition:
 
 ```sh
 sgdisk --clear "$disk"
 sgdisk --new=1:0:+512M --typecode=1:ef00 --change-name=1:EFI "$disk"
 sgdisk --new=2:0:0 --typecode=2:8300 --change-name=2:xenzmil-root "$disk"
 partprobe "$disk"
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT "$disk"
 ```
 
-For Legacy BIOS, make a 2 MiB BIOS boot partition instead of the EFI system
-partition:
+`sgdisk --clear` removes the old partition table. `--new=1:0:+512M` creates the
+first partition from the start of the disk with a size of 512 MiB.
+`--typecode=1:ef00` marks it as an EFI system partition. The second partition
+uses all remaining space and has type `8300` (Linux filesystem).
+
+### Legacy BIOS layout
+
+A Legacy BIOS system needs a small BIOS boot partition instead of an EFI system
+partition. This layout creates a 2 MiB BIOS boot partition and uses the
+remaining space for the root partition:
 
 ```sh
 sgdisk --clear "$disk"
 sgdisk --new=1:0:+2M --typecode=1:ef02 --change-name=1:BIOS-boot "$disk"
 sgdisk --new=2:0:0 --typecode=2:8300 --change-name=2:xenzmil-root "$disk"
 partprobe "$disk"
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT "$disk"
 ```
 
-Format the root partition, mount it, and then create the mount points inside
-it. Mount the root partition first, so the new directories stay on the target
-disk:
+The BIOS boot partition stores the first stage of GRUB. It is not formatted
+with a filesystem and is not mounted.
+
+You can use `cfdisk`, `fdisk`, or `parted` instead of `sgdisk` if you prefer.
+They are all included in the live image. The partition types and sizes must
+match the layout above.
+
+### Optional swap
+
+Swap is optional. If you want swap, create a swap partition before the root
+partition, or create a swap file later. A swap partition is formatted and
+enabled like this:
+
+```sh
+mkswap /dev/vda3
+swapon /dev/vda3
+```
+
+Add its UUID to `/etc/fstab` later, just like the root partition. The rest of
+this guide assumes only an EFI (or BIOS boot) partition and a root partition.
+
+## 3. Create filesystems and mount the target
+
+### Choose the root filesystem
+
+This guide uses ext4 for the root filesystem. ext4 is the default choice on
+XenzmilOS: the live image includes `mkfs.ext4` and `fsck.ext4` from e2fsprogs,
+and the XenzmilOS kernel supports ext4, XFS, and Btrfs.
+
+The live image does not include `mkfs.xfs` or `mkfs.btrfs` by default. If you
+want XFS or Btrfs, install the matching tools first, or use ext4 as shown here.
+
+Format the root partition with ext4:
 
 ```sh
 mkfs.ext4 -F -L xenzmil-root "$part2"
+```
+
+`-F` forces creation of a new filesystem on the partition. `-L xenzmil-root`
+sets the filesystem label to `xenzmil-root`. Warning: formatting destroys all
+data on the partition.
+
+Mount the root partition first, then create the mount points inside it:
+
+```sh
 mkdir -p /mnt/xenzmil
 mount "$part2" /mnt/xenzmil
 mkdir -p /mnt/xenzmil/boot/grub
 ```
 
-For UEFI, format and mount the EFI system partition under `/boot/efi`:
+Mounting the root partition first makes sure the new directories are created on
+the target disk and not on the live RAM filesystem.
+
+### Format and mount the EFI system partition (UEFI only)
+
+Skip this step on Legacy BIOS. On UEFI, format the EFI system partition as
+FAT32 and mount it at `/boot/efi` inside the target root:
 
 ```sh
 mkfs.vfat -F 32 -n EFI "$part1"
@@ -67,12 +177,26 @@ mkdir -p /mnt/xenzmil/boot/efi
 mount "$part1" /mnt/xenzmil/boot/efi
 ```
 
-You can also use `cfdisk`, `fdisk`, or `parted` to make the partitions.
+UEFI firmware reads FAT32 from the ESP. The label `EFI` is optional but makes
+the partition easy to recognize.
 
-## 3. Seed the target root
+Check the mounted layout:
 
-Copy the seed compiler, package tools, and offline recipe snapshot from the
-live image into the target root:
+```sh
+findmnt /mnt/xenzmil
+lsblk -f "$disk"
+```
+
+At this point the target root is mounted, and on UEFI the ESP is mounted at
+`/mnt/xenzmil/boot/efi`.
+
+## 4. Prepare the target root
+
+The live image contains a seed compiler, package tools, and an offline snapshot
+of the package recipes and index. Copy them into the target root so XenzmilOS
+can build packages from source both during this install and after boot.
+
+### Copy the seed tools and recipe snapshot
 
 ```sh
 mkdir -p /mnt/xenzmil/var/cache/xenz/pkgs /mnt/xenzmil/var/db/xenz/provided \
@@ -84,7 +208,15 @@ cp -a /usr/libexec/packagepatch/. /mnt/xenzmil/usr/libexec/packagepatch/
 cp -a /usr/libexec/xenz/bootstrap /mnt/xenzmil/usr/libexec/xenz/bootstrap
 ```
 
-Make the merged `/usr` layout:
+`/var/cache/xenz/pkgs` holds the offline recipe snapshot and index. The
+bootstrap directory holds the seed C and C++ compiler and linker from the live
+image. The target system uses this seed compiler until you install the native
+binutils, glibc, and GCC recipes with `--chroot`.
+
+### Create the merged `/usr` layout
+
+XenzmilOS uses a merged `/usr` layout. The top-level directories are symlinks
+into `/usr`:
 
 ```sh
 mkdir -p /mnt/xenzmil/usr/bin /mnt/xenzmil/usr/sbin /mnt/xenzmil/usr/lib
@@ -95,7 +227,11 @@ ln -sfn lib /mnt/xenzmil/lib64
 ln -sfn lib /mnt/xenzmil/usr/lib64
 ```
 
-Copy the runtime libraries and headers from the seed compiler sysroot:
+### Copy the seed runtime libraries and headers
+
+Copy the runtime libraries, headers, `ldd`, and `ldconfig` from the seed
+compiler sysroot. These files let the target link and run programs before the
+glibc recipe is installed:
 
 ```sh
 bootstrap_sysroot=/mnt/xenzmil/usr/libexec/xenz/bootstrap/host/x86_64-buildroot-linux-gnu/sysroot
@@ -115,75 +251,12 @@ if [ -f /etc/ld.so.conf ]; then
 fi
 ```
 
-Mark the build tools as provided by the live host while the packages are
-installed. Without these markers, dependency cycles between the base tools
-stop the install:
+### Add compiler and helper tool symlinks
+
+Create the common tool names in the target root so recipes can call `gcc`,
+`g++`, `ld`, and related tools:
 
 ```sh
-for package_id in dev-lang/perl dev-lang/python dev-vcs/git net-misc/curl \
-  sys-apps/bash sys-apps/coreutils sys-apps/grep sys-apps/sed \
-  sys-devel/autoconf sys-devel/automake sys-devel/bison sys-devel/flex \
-  sys-devel/gettext sys-devel/libtool sys-devel/m4 sys-devel/make \
-  sys-devel/meson sys-devel/ninja sys-devel/patch sys-devel/pkgconf \
-  sys-devel/texinfo; do
-  category=${package_id%%/*}
-  name=${package_id#*/}
-  mkdir -p "/mnt/xenzmil/var/db/xenz/provided/$category"
-  printf 'provided by the live host during manual install\n' \
-    > "/mnt/xenzmil/var/db/xenz/provided/$category/$name"
-done
-```
-
-## 4. Install the base packages from source
-
-`xenz` runs on the live image and installs into the mounted target. Each
-package is built from source and recorded in an installed manifest. A package
-that is already installed is skipped, so you can run the loop again after you
-fix an error:
-
-```sh
-for package in \
-  sys-libs/zlib sys-libs/xz sys-libs/zstd sys-libs/bzip2 sys-libs/ncurses \
-  sys-libs/readline sys-libs/libffi sys-libs/libuuid sys-libs/libcap \
-  sys-libs/gdbm sys-libs/sqlite sys-libs/attr sys-libs/acl sys-libs/libxcrypt \
-  sys-libs/openssl sys-libs/pam sys-libs/libyaml sys-libs/popt \
-  dev-libs/libnl sys-devel/make sys-devel/m4 sys-devel/autoconf \
-  sys-devel/automake sys-devel/flex sys-devel/bison sys-devel/patch \
-  sys-devel/texinfo sys-devel/libtool sys-devel/gettext sys-devel/meson \
-  sys-devel/ninja sys-devel/pkgconf sys-kernel/linux-headers sys-kernel/linux \
-  sys-kernel/wireless-regdb sys-apps/dash sys-apps/bash sys-apps/coreutils \
-  sys-apps/gawk sys-apps/zstd sys-apps/file sys-apps/less sys-apps/kbd \
-  sys-apps/kmod sys-apps/dracut sys-apps/procps sys-apps/gzip sys-apps/tar \
-  sys-apps/grep sys-apps/sed sys-apps/diffutils sys-apps/findutils \
-  sys-apps/which sys-apps/util-linux sys-apps/nano sys-apps/gptfdisk \
-  sys-apps/parted sys-apps/shadow sys-apps/eudev net-misc/curl dev-vcs/git \
-  sys-boot/grub sys-apps/e2fsprogs sys-apps/dosfstools sys-apps/iproute2 \
-  sys-apps/dhcpcd sys-apps/iputils sys-apps/wpa_supplicant \
-  sys-apps/ca-certificates sys-apps/openrc sys-apps/xenz dev-lang/lua \
-  dev-lang/perl dev-lang/python; do
-  xenz pkg --install "$package" --root=/mnt/xenzmil
-done
-```
-
-## 5. Add the live system configuration
-
-Copy the account, PAM, console, and OpenRC service files that the base recipes
-do not install:
-
-```sh
-for file in passwd group shells securetty profile inittab hosts os-release; do
-  install -Dm644 "/etc/$file" "/mnt/xenzmil/etc/$file"
-done
-printf '%s\n' 'XenzmilOS mainline 0.1 (rolling)' > /mnt/xenzmil/etc/issue
-install -Dm600 /etc/shadow /mnt/xenzmil/etc/shadow
-if [ -f /etc/gshadow ]; then
-  install -Dm600 /etc/gshadow /mnt/xenzmil/etc/gshadow
-fi
-cp -a /etc/profile.d /etc/pam.d /etc/conf.d /mnt/xenzmil/etc/
-install -Dm755 /etc/init.d/udev /mnt/xenzmil/etc/init.d/udev
-install -Dm755 /etc/init.d/dhcpcd /mnt/xenzmil/etc/init.d/dhcpcd
-ln -sfn dash /mnt/xenzmil/usr/bin/sh
-ln -sfn agetty /mnt/xenzmil/usr/sbin/getty
 for tool in ar as ld nm objcopy objdump ranlib readelf strip; do
   ln -sfn "/usr/libexec/xenz/bootstrap/host/bin/x86_64-buildroot-linux-gnu-$tool" \
     "/mnt/xenzmil/usr/bin/$tool"
@@ -201,20 +274,40 @@ for tool in gperf help2man rsync getconf; do
     install -Dm755 "/usr/bin/$tool" "/mnt/xenzmil/usr/bin/$tool"
   fi
 done
-install -Dm755 /usr/bin/busybox /mnt/xenzmil/usr/bin/busybox
-ln -sfn busybox /mnt/xenzmil/usr/bin/cpio
-mkdir -p /mnt/xenzmil/dev /mnt/xenzmil/proc /mnt/xenzmil/sys \
-  /mnt/xenzmil/run /mnt/xenzmil/tmp /mnt/xenzmil/root /mnt/xenzmil/home \
-  /mnt/xenzmil/mnt /mnt/xenzmil/opt /mnt/xenzmil/srv \
-  /mnt/xenzmil/usr/local/bin /mnt/xenzmil/var/tmp
-chmod 1777 /mnt/xenzmil/tmp /mnt/xenzmil/var/tmp
-chmod 700 /mnt/xenzmil/root
-ln -sfn ../proc/self/mounts /mnt/xenzmil/etc/mtab
 ```
 
-Write the target configuration. The target uses the seed compiler until you
-install the native binutils, glibc, and GCC recipes with `--chroot`. Then
-change `CC`, `CXX`, and `LD` to `gcc`, `g++`, and `ld`:
+### Mark seed build tools as provided
+
+Some base recipes depend on the build tools that are part of the seed
+environment, such as GCC, glibc, autoconf, and gperf. Create provided markers
+for them while the base packages are installed. Without these markers, the
+dependency resolver can stop on bootstrap cycles or try to build the toolchain
+before the system can build it.
+
+```sh
+for package_id in dev-lang/perl dev-lang/python dev-vcs/git net-misc/curl \
+  sys-apps/bash sys-apps/coreutils sys-apps/grep sys-apps/sed \
+  sys-devel/autoconf sys-devel/automake sys-devel/binutils sys-devel/bison \
+  sys-devel/cmake sys-devel/flex sys-devel/gcc sys-devel/gettext \
+  sys-devel/gperf sys-devel/libtool sys-devel/m4 sys-devel/make \
+  sys-devel/meson sys-devel/ninja sys-devel/patch sys-devel/pkgconf \
+  sys-devel/texinfo sys-libs/glibc sys-libs/libstdc++; do
+  category=${package_id%%/*}
+  name=${package_id#*/}
+  mkdir -p "/mnt/xenzmil/var/db/xenz/provided/$category"
+  printf 'provided by the seed environment during manual install\n' \
+    > "/mnt/xenzmil/var/db/xenz/provided/$category/$name"
+done
+```
+
+Xenz removes a provided marker when the package is installed from source. The
+markers cover only the seed environment; they are not a substitute for
+installing the base packages.
+
+### Write the target configuration
+
+Create the target configuration files. Xenz reads them from the target root
+when it builds packages for that root.
 
 ```sh
 mkdir -p /mnt/xenzmil/etc/xenz/build
@@ -252,15 +345,136 @@ USE="-systemd"
 EOF
 ```
 
-Change `MAKEOPTS` to match the target CPU count. The installed system also
-carries the offline recipe snapshot in `/var/cache/xenz/pkgs`. Run `xenz sync`
-on the installed system to clone the upstream repositories into
-`/var/db/xenz` and get updates.
+Change `MAKEOPTS` to match the target CPU count. The `[repos]` section points
+to the upstream repositories and the offline snapshot. `make.conf` selects the
+seed compiler paths. After you install the native toolchain recipes, change
+`CC`, `CXX`, and `LD` to `gcc`, `g++`, and `ld`.
 
-## 6. Write the boot files and enable services
+## 5. Install the base system
 
-Find the installed kernel release and copy the kernel image to
-`/boot/vmlinuz-linux`:
+The base packages are built from source. Xenz resolves build and runtime
+dependencies automatically and installs dependencies before the package you
+request. A package that already has an installed manifest is skipped, so if a
+build fails, fix the error and run the loop again.
+
+Install the base package set:
+
+```sh
+for package in \
+  sys-libs/zlib sys-libs/xz sys-libs/zstd sys-libs/bzip2 sys-libs/ncurses \
+  sys-libs/readline sys-libs/libffi sys-libs/libuuid sys-libs/libcap \
+  sys-libs/gdbm sys-libs/sqlite sys-libs/attr sys-libs/acl sys-libs/libxcrypt \
+  sys-libs/openssl sys-libs/pam sys-libs/libyaml sys-libs/popt \
+  dev-libs/libnl sys-devel/make sys-devel/m4 sys-devel/autoconf \
+  sys-devel/automake sys-devel/flex sys-devel/bison sys-devel/patch \
+  sys-devel/texinfo sys-devel/libtool sys-devel/gettext sys-devel/meson \
+  sys-devel/ninja sys-devel/pkgconf sys-kernel/linux-headers sys-kernel/linux \
+  sys-kernel/wireless-regdb sys-apps/dash sys-apps/bash sys-apps/coreutils \
+  sys-apps/gawk sys-apps/zstd sys-apps/file sys-apps/less sys-apps/kbd \
+  sys-apps/kmod sys-apps/dracut sys-apps/procps sys-apps/gzip sys-apps/tar \
+  sys-apps/grep sys-apps/sed sys-apps/diffutils sys-apps/findutils \
+  sys-apps/which sys-apps/util-linux sys-apps/nano sys-apps/gptfdisk \
+  sys-apps/parted sys-apps/shadow sys-apps/eudev net-misc/curl dev-vcs/git \
+  sys-boot/grub sys-apps/e2fsprogs sys-apps/dosfstools sys-apps/iproute2 \
+  sys-apps/dhcpcd sys-apps/iputils sys-apps/wpa_supplicant \
+  sys-apps/ca-certificates sys-apps/openrc sys-apps/xenz dev-lang/lua \
+  dev-lang/perl dev-lang/python; do
+  xenz pkg --install "$package" --root=/mnt/xenzmil
+done
+```
+
+This step compiles many packages, including the kernel, and can take a long
+time. Do not interrupt a package build. To install additional packages later,
+use `xenz pkg --install <category/package> --root=/mnt/xenzmil`. General package
+manager usage is documented in the `xenz-util` repository, not in this guide.
+
+## 6. Configure the base system
+
+### Copy account, PAM, console, and service files
+
+The live image has configuration files and OpenRC service scripts that the
+base recipes do not install. Copy them into the target root:
+
+```sh
+for file in passwd group shells securetty profile inittab hosts os-release; do
+  install -Dm644 "/etc/$file" "/mnt/xenzmil/etc/$file"
+done
+printf '%s\n' 'XenzmilOS mainline 0.1 (rolling)' > /mnt/xenzmil/etc/issue
+install -Dm600 /etc/shadow /mnt/xenzmil/etc/shadow
+if [ -f /etc/gshadow ]; then
+  install -Dm600 /etc/gshadow /mnt/xenzmil/etc/gshadow
+fi
+cp -a /etc/profile.d /etc/pam.d /etc/conf.d /mnt/xenzmil/etc/
+install -Dm755 /etc/init.d/udev /mnt/xenzmil/etc/init.d/udev
+install -Dm755 /etc/init.d/dhcpcd /mnt/xenzmil/etc/init.d/dhcpcd
+ln -sfn dash /mnt/xenzmil/usr/bin/sh
+ln -sfn agetty /mnt/xenzmil/usr/sbin/getty
+install -Dm755 /usr/bin/busybox /mnt/xenzmil/usr/bin/busybox
+ln -sfn busybox /mnt/xenzmil/usr/bin/cpio
+mkdir -p /mnt/xenzmil/dev /mnt/xenzmil/proc /mnt/xenzmil/sys \
+  /mnt/xenzmil/run /mnt/xenzmil/tmp /mnt/xenzmil/root /mnt/xenzmil/home \
+  /mnt/xenzmil/mnt /mnt/xenzmil/opt /mnt/xenzmil/srv \
+  /mnt/xenzmil/usr/local/bin /mnt/xenzmil/var/tmp
+chmod 1777 /mnt/xenzmil/tmp /mnt/xenzmil/var/tmp
+chmod 700 /mnt/xenzmil/root
+ln -sfn ../proc/self/mounts /mnt/xenzmil/etc/mtab
+```
+
+The account files define `root` and the service accounts. `/etc/pam.d` and
+`/etc/profile.d` supply login and shell configuration. The `udev` and `dhcpcd`
+service scripts are not installed by their recipes, so they are copied from the
+live image. `busybox` provides `cpio`, which `dracut` needs when it builds the
+initramfs. The `sh` link selects Dash, and the `getty` link points to util-linux
+`agetty`, which the OpenRC getty service uses.
+
+### Set the hostname
+
+```sh
+printf '%s\n' xenzmil > /mnt/xenzmil/etc/hostname
+```
+
+If you want a different hostname, change `xenzmil` and the `hostname` setting
+in `/mnt/xenzmil/etc/xenz/xenz.conf` to match.
+
+### Write `/etc/fstab`
+
+`/etc/fstab` tells the system which filesystems to mount at boot. Use
+filesystem UUIDs instead of kernel device names, because device names can
+change between boots.
+
+For UEFI, write both the root and EFI entries:
+
+```sh
+root_uuid=$(blkid -s UUID -o value "$part2")
+esp_uuid=$(blkid -s UUID -o value "$part1")
+cat > /mnt/xenzmil/etc/fstab <<EOF
+/dev/disk/by-uuid/$root_uuid  /          ext4  defaults  0 1
+/dev/disk/by-uuid/$esp_uuid   /boot/efi  vfat  defaults  0 2
+EOF
+```
+
+For Legacy BIOS, write only the root entry:
+
+```sh
+root_uuid=$(blkid -s UUID -o value "$part2")
+cat > /mnt/xenzmil/etc/fstab <<EOF
+/dev/disk/by-uuid/$root_uuid  /  ext4  defaults  0 1
+EOF
+```
+
+If you made a swap partition, add its UUID with `swap` as the filesystem type:
+
+```text
+/dev/disk/by-uuid/<swap-uuid>  none  swap  sw  0 0
+```
+
+## 7. Configure the kernel and bootloader
+
+### Install the kernel image
+
+The `sys-kernel/linux` recipe installs the kernel image and modules under
+`/usr/lib/modules/<release>/`. Find the installed kernel release and copy the
+kernel image to `/boot/vmlinuz-linux`:
 
 ```sh
 kernel_release=
@@ -273,30 +487,15 @@ done
 echo "$kernel_release"
 install -Dm644 "/mnt/xenzmil/usr/lib/modules/$kernel_release/vmlinuz" \
   /mnt/xenzmil/boot/vmlinuz-linux
-printf '%s\n' xenzmil > /mnt/xenzmil/etc/hostname
 ```
 
-Write the filesystem table. For UEFI include the EFI partition:
+Check that `kernel_release` is not empty before you continue.
 
-```sh
-root_uuid=$(blkid -s UUID -o value "$part2")
-esp_uuid=$(blkid -s UUID -o value "$part1")
-cat > /mnt/xenzmil/etc/fstab <<EOF
-/dev/disk/by-uuid/$root_uuid  /          ext4  defaults  0 1
-/dev/disk/by-uuid/$esp_uuid   /boot/efi  vfat  defaults  0 2
-EOF
-```
+### Build the initramfs
 
-For Legacy BIOS, write the root line only:
-
-```sh
-root_uuid=$(blkid -s UUID -o value "$part2")
-cat > /mnt/xenzmil/etc/fstab <<EOF
-/dev/disk/by-uuid/$root_uuid  /  ext4  defaults  0 1
-EOF
-```
-
-Bind mount the kernel filesystems for the chroot, then build the initramfs:
+The initramfs loads the modules and mounts the root filesystem before OpenRC
+starts. Bind mount the kernel virtual filesystems into the target root, then
+run `dracut` inside a chroot:
 
 ```sh
 for mount_point in dev proc sys; do
@@ -306,7 +505,12 @@ done
 chroot /mnt/xenzmil /bin/sh -c "dracut --force --kver '$kernel_release' /boot/initramfs-linux.img"
 ```
 
-Write the GRUB configuration:
+The initramfs is written to `/boot/initramfs-linux.img`.
+
+### Write the GRUB configuration
+
+Write a simple GRUB menu that boots the kernel and initramfs from the root
+filesystem UUID:
 
 ```sh
 cat > /mnt/xenzmil/boot/grub/grub.cfg <<EOF
@@ -320,7 +524,15 @@ menuentry "XenzmilOS" {
 EOF
 ```
 
-Install GRUB for UEFI:
+The `search` line finds the root partition by UUID, so the menu does not depend
+on the disk's device name.
+
+### Install GRUB
+
+Choose the commands for the firmware of the target machine. The chroot sees
+the target root, including the bind-mounted `/dev`, `/proc`, and `/sys`.
+
+For UEFI, install the x86-64 EFI loader to the EFI system partition:
 
 ```sh
 chroot /mnt/xenzmil grub-install --target=x86_64-efi \
@@ -331,6 +543,11 @@ cp /mnt/xenzmil/boot/efi/EFI/XenzmilOS/grubx64.efi \
 cp /mnt/xenzmil/boot/grub/grub.cfg /mnt/xenzmil/boot/efi/EFI/BOOT/grub.cfg
 ```
 
+`--no-nvram` installs the EFI loader on the disk and leaves the firmware boot
+entries unchanged. The fallback copy at `EFI/BOOT/BOOTX64.EFI` lets firmware
+boot the disk even without a firmware entry. Some firmware needs a boot entry;
+use `efibootmgr` if your firmware does not find the fallback path.
+
 For Legacy BIOS, install GRUB to the disk:
 
 ```sh
@@ -338,14 +555,15 @@ chroot /mnt/xenzmil grub-install --target=i386-pc \
   --boot-directory=/boot "$disk"
 ```
 
-Enter the target root to enable the network and device services and set the
-root password:
+## 8. Finish and reboot
+
+Set the root password and enable the boot services inside the target root:
 
 ```sh
 chroot /mnt/xenzmil /bin/bash
 ```
 
-In the chroot run:
+Inside the chroot, run:
 
 ```sh
 rc-update add udev sysinit
@@ -355,17 +573,27 @@ exit
 ```
 
 The `agetty.tty1` and `agetty.ttyS0` login services are already in the
-`default` runlevel.
+`default` runlevel from the OpenRC recipe.
 
-## 7. Reboot
-
-Unmount the target, remove the ISO, and boot from the disk:
+Unmount the target filesystems in reverse order, then reboot:
 
 ```sh
-umount /mnt/xenzmil/dev /mnt/xenzmil/proc /mnt/xenzmil/sys
+for mount_point in dev proc sys; do
+  umount "/mnt/xenzmil/$mount_point"
+done
 umount /mnt/xenzmil/boot/efi 2>/dev/null || true
 umount /mnt/xenzmil
+sync
 reboot
 ```
 
-For Legacy BIOS, skip the `/boot/efi` unmount.
+On Legacy BIOS, skip the `/boot/efi` unmount. Remove the installation media
+before the machine boots again. The system should boot from the target disk and
+show a login prompt.
+
+After the system boots, log in as `root`. Additional packages can be installed
+from source with the `xenz` package manager. See the `xenz-util` documentation
+for package management, repositories, and configuration. The installed system
+starts with the seed compiler; install the native `sys-devel/binutils`,
+`sys-libs/glibc`, and `sys-devel/gcc` recipes with `--chroot` when you are ready
+to build with the target's own toolchain.

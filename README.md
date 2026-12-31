@@ -1,13 +1,35 @@
 # XenzmilOS
 
-This repository has the Buildroot based live image, kernel configuration,
-boot menu, and root filesystem overlay. The unified `xenz` command is built
-from the sibling `xenz-util` repository through this external Buildroot tree.
+This repository contains the Buildroot based live image, kernel configuration,
+boot menu, root filesystem overlay, and operating system documentation for
+XenzmilOS.
 
 XenzmilOS is the `mainline` rolling channel. It tracks the moving package and
 index repositories, pins stable upstream releases per package, and rebuilds
 from source when configuration changes. Version `0.1` identifies this
 install-media snapshot; it is not a fixed-support release.
+
+## Documentation
+
+- [docs/quick-install.md](docs/quick-install.md) - installation guide for
+  preparing a disk and installing the base system.
+- [docs/setup.md](docs/setup.md) - booting and using the live image.
+- [docs/iso.md](docs/iso.md) - details of the live ISO build.
+
+Documentation for the `xenz` package manager lives in the sibling `xenz-util`
+repository:
+
+- `xenz-util/README.md`
+- `xenz-util/docs/usage.md`
+- `xenz-util/docs/cli.md`
+- `xenz-util/docs/configuration.md`
+- `xenz-util/docs/package-index.md`
+
+## Build the live ISO
+
+The build needs the Buildroot host tools, CMake, GNU C and C++ compilers, Lua,
+Git, rsync, and the sibling `xenz-util`, `xenz-pkg-repo`, `xenzmil-index`, and
+`pakpatch` checkouts. Set `JOBS` to override the parallel build count.
 
 Build the x86-64 ISO with:
 
@@ -16,57 +38,73 @@ Build the x86-64 ISO with:
 ```
 
 The build uses the pinned Buildroot 2026.11 commit and creates
-`xenzmil-os-x86_64-mainline0.1.iso`. Its GRUB image contains both BIOS and
-x86-64 UEFI boot entries and boots on the video and `ttyS0` serial consoles.
-The root filesystem is stored as a compressed squashfs image at
-`/x86_64/airootfs.sfs`. The kernel and initramfs use the standard boot paths
-`/boot/vmlinuz-linux` and `/boot/initramfs-linux.img`.
-`/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` provide BIOS boot, and
-`/EFI/BOOT/BOOTx64.EFI` provides x86-64 UEFI boot. `/docs` holds the manual
-install guide. A small static initramfs
-(`board/xenzmil/live-init.c`) mounts the image read-only through a loop
-device, layers a tmpfs overlay over it, and starts OpenRC in the merged root.
-If a block device carries an ext4 filesystem labeled `xenzmil-persist`, the
-live boot uses it for the writable overlay instead of tmpfs, so files survive
-a reboot.
-OpenRC runs `udev` in `sysinit` and `dhcpcd` in `default` so devices and
-network come up automatically. This keeps the GRUB initrd small.
+`xenzmil-os-x86_64-mainline0.1.iso` in the repository root.
 
-The image provides a live OpenRC system built from `xenz-pkg-repo` with the
-target x86-64 seed compiler. It includes the base userland: Bash, coreutils,
-Dash, findutils, gawk, grep, sed, diffutils, file, less, tar, gzip, zstd,
-nano, xenz, packagepatch, Git, curl, ca-certificates, and the build tools
-(autoconf, automake, bison, flex, gettext, libtool, m4, make, Meson, Ninja,
-patch, pkgconf, texinfo, Python, Perl, Lua, and CMake). Disk and filesystem
-tools are util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`), e2fsprogs,
-dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`, `fixparts`),
-parted, and popt. Networking uses dhcpcd, iproute2, iputils, wpa_supplicant,
-and libnl. Init and boot use OpenRC with active `udev` and `dhcpcd` services,
-shadow, PAM, eudev, kbd, kmod, dracut, GRUB, the Linux kernel, and Linux
-headers. The live root also carries Linux firmware for common x86-64 hardware, a broader kernel
-configuration (storage, USB, DRM graphics, HDA/USB audio, Ethernet, Wi-Fi, and
-Bluetooth drivers), and the Wayland and X11 desktop stack: Wayland, wlroots,
-Sway, Hyprland, Foot, swaybg, Mesa, PipeWire, WirePlumber, the font stack,
-Xorg server, X11 libraries, and the input driver. Sway ricing tools (Waybar,
-wofi, grim, slurp, wl-clipboard, mako, swaylock, swayidle, wlogout,
-brightnessctl, playerctl) and Hyprland companions (hyprlock, hypridle,
-hyprpicker) are included. Hardware tools include pciutils and lm-sensors.
-LLVM is built for Mesa during the image build, then left out of
-the live root because its tools and static libraries are large. Build work
-directories, documentation, Python test files, and non-x86 firmware also stay
-out of the live root. The ISO is about 1.2 GiB. `xenz sync` can advance the configured repository checkouts
-along their upstream branches, and `xenz pkg --install` builds and installs
-recipes into a target root. Local overlay recipes override target root recipes,
-`--chroot` runs package build steps inside the target root, and `xenz gen
---create` snapshots the installed state with deduplicated file content. XenzmilOS is installed manually from the live image; there is no disk
-installer. The live image includes `/etc/xenz/xenz.conf` and
-`/etc/xenz/build/make.conf` for package builds. `xenz` creates those files
-with defaults when they are missing. The native
-toolchain recipes for binutils, glibc, and GCC and the bootstrap recipes for
-binutils and GCC are present in `xenz-pkg-repo`. Still missing: an automatic
-command for the full native bootstrap sequence, alternative init switching,
-binary package archives, and generation based GRUB entries.
+## Live image layout
 
-See [the setup guide](docs/setup.md) for how to boot and use the live image,
-and [the manual install guide](docs/quick-install.md) for the disk install
-steps.
+The ISO boots on both BIOS and x86-64 UEFI systems. Its GRUB menu entry boots
+on the video console and the `ttyS0` serial console. The root filesystem is
+stored as a compressed squashfs image at `/x86_64/airootfs.sfs`.
+
+The standard boot paths are:
+
+- `/boot/vmlinuz-linux` - live kernel image
+- `/boot/initramfs-linux.img` - live initramfs
+- `/boot/grub/grub.cfg` and `/boot/grub/grub-eltorito.img` - BIOS boot
+- `/EFI/BOOT/BOOTx64.EFI` and `/EFI/BOOT/grub.cfg` - x86-64 UEFI boot
+
+The initramfs is a small static program (`board/xenzmil/live-init.c`) that
+mounts the squashfs through a loop device, layers a writable overlay, and
+starts OpenRC in the merged `/usr` root. If no writable overlay disk is found,
+the overlay is in RAM and changes are lost on reboot. A block device with an
+ext4 filesystem labeled `xenzmil-persist` is used as the writable overlay, so
+live changes survive a reboot. See [docs/setup.md](docs/setup.md) for the
+persistence steps.
+
+OpenRC runs `udev` in `sysinit` and `dhcpcd` in `default`, so devices and the
+network come up automatically.
+
+## Live image contents
+
+The live image is built from `xenz-pkg-repo` with the target x86-64 seed
+compiler. It includes:
+
+- The base userland: Bash, coreutils, Dash, findutils, gawk, grep, sed,
+  diffutils, file, less, tar, gzip, zstd, and nano.
+- Build tools: autoconf, automake, bison, flex, gettext, libtool, m4, make,
+  Meson, Ninja, patch, pkgconf, texinfo, Python, Perl, Lua, and CMake.
+- Disk and filesystem tools: util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`),
+  e2fsprogs, dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`,
+  `fixparts`), and parted.
+- Networking: dhcpcd, iproute2, iputils, wpa_supplicant, libnl, curl, and
+  ca-certificates.
+- Boot and init: OpenRC, shadow, PAM, eudev, kbd, kmod, dracut, GRUB, and the
+  Linux kernel and headers.
+- Firmware for common x86-64 hardware.
+- A Wayland and X11 desktop stack: Wayland, wlroots, Sway, Hyprland, Foot,
+  swaybg, Mesa, PipeWire, WirePlumber, fonts, Xorg server, X11 libraries, and
+  input drivers.
+- Sway tools: Waybar, wofi, grim, slurp, wl-clipboard, mako, swaylock,
+  swayidle, wlogout, brightnessctl, and playerctl.
+- Hyprland tools: hyprlock, hypridle, and hyprpicker.
+- Hardware tools: pciutils (`lspci`, `setpci`) and lm-sensors.
+
+LLVM is built for Mesa during the ISO build and then removed from the live
+root, along with build work directories, manuals, translations, Python test
+files, and non-x86 firmware. The resulting ISO is about 1.2 GiB.
+
+## Installation and package management
+
+XenzmilOS has no disk installer. It is installed manually from the live image.
+The live image includes the `xenz` package manager, an offline recipe and index
+snapshot in `/var/cache/xenz/pkgs`, and the seed compiler under
+`/usr/libexec/xenz/bootstrap/host/bin`.
+
+Follow [docs/quick-install.md](docs/quick-install.md) to install the base system
+on a disk. For package manager commands, configuration, and repository usage,
+see the `xenz-util` documentation listed above.
+
+The native toolchain recipes for binutils, glibc, and GCC and the bootstrap
+recipes for binutils and GCC are present in `xenz-pkg-repo`. Still missing: an
+automatic command for the full native bootstrap sequence, alternative init
+switching, binary package archives, and generation based GRUB entries.

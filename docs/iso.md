@@ -107,8 +107,8 @@ recipes and the `sys-devel/binutils-bootstrap` and `sys-devel/gcc-bootstrap`
 recipes are present. The rootfs overlay installs `/etc/xenz/xenz.conf` and
 `/etc/xenz/build/make.conf` for manual source installation. There is no disk
 installer. Package manager usage is documented in the `xenz-util` repository.
-Still missing: an automatic command for the full native bootstrap sequence,
-alternative init switching, and generation based kernel and GRUB menu updates.
+Still missing: an automatic command for the full native bootstrap sequence and
+alternative init switching.
 
 Build prerequisites include the Buildroot host tools, CMake, GNU C and C++
 compilers, Lua, Git, rsync, and the sibling `xenz-util`, `xenz-pkg-repo`,

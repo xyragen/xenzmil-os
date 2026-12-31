@@ -113,4 +113,4 @@ see the `xenz-util` documentation listed above.
 The native toolchain recipes for binutils, glibc, and GCC and the bootstrap
 recipes for binutils and GCC are present in `xenz-pkg-repo`. Still missing: an
 automatic command for the full native bootstrap sequence, alternative init
-switching, binary package archives, and generation based GRUB entries.
+switching, and binary package archives.

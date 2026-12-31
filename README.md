@@ -72,7 +72,8 @@ compiler. It includes:
 - The base userland: Bash, coreutils, Dash, findutils, gawk, grep, sed,
   diffutils, file, less, tar, gzip, zstd, and nano.
 - Build tools: autoconf, automake, bison, flex, gettext, libtool, m4, make,
-  Meson, Ninja, patch, pkgconf, texinfo, Python, Perl, Lua, and CMake.
+  Meson, Ninja, patch, pkgconf, texinfo, Python, Perl, Lua 5.4, Lua 5.5, and
+  CMake.
 - Disk and filesystem tools: util-linux (`cfdisk`, `fdisk`, `lsblk`, `blkid`),
   e2fsprogs, dosfstools (`mkfs.vfat`), gptfdisk (`sgdisk`, `gdisk`, `cgdisk`,
   `fixparts`), parted, xfsprogs (`mkfs.xfs`, `xfs_repair`), btrfs-progs
@@ -83,12 +84,15 @@ compiler. It includes:
   nftables (`nft`), ethtool, iw, rfkill, bridge-utils (`brctl`), and iperf3.
 - System tools: ccache, doas, eselect, acpid, chrony, man-db, man-pages,
   screen, tmux, htop, iotop, lsof, strace, and sysstat.
+- Core extras: tzdata (`/usr/share/zoneinfo`), debianutils (`run-parts`,
+  `installkernel`), and squashfs-tools (`mksquashfs`, `unsquashfs`).
 - Boot and init: OpenRC, shadow, PAM, eudev, kbd, kmod, dracut, GRUB, and the
   Linux kernel and headers.
 - Firmware for common x86-64 hardware.
 - A Wayland and X11 desktop stack: Wayland, wlroots, Sway, Hyprland, Foot,
   swaybg, Mesa, PipeWire, WirePlumber, fonts, Xorg server, X11 libraries, and
-  input drivers.
+  input and video drivers (amdgpu, nouveau, intel, vmware, vbox, vesa, and
+  fbdev).
 - Sway tools: Waybar, wofi, grim, slurp, wl-clipboard, mako, swaylock,
   swayidle, wlogout, brightnessctl, and playerctl.
 - Hyprland tools: hyprlock, hypridle, and hyprpicker.
